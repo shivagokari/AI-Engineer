@@ -232,7 +232,7 @@ export function LessonWorkspace({
           <PythonSandbox
             lessonId={lesson.id}
             practice={localizedPractice}
-            exampleCode={lesson.codeExample}
+            theoryTips={takeaways}
             language={language}
             isCompleted={practiceDone}
             onPracticePassed={onPracticePassed}

@@ -44,9 +44,7 @@ print(f"Today's goal: {lessons_today} easy lesson. Ready? {excited}")`,
         'Type your name in `learner_name` and finish the `print(...)` line so it prints `"AI Engineer"` and `"goal:"`. (Incomplete starter code — type to learn!)',
       starterCode: `learner_name = "Alex"
 daily_goal = 1
-
-# Step: Complete the print message below to include "AI Engineer" and "goal:"
-print(f"Hi {learner_name}!")`,
+# Box 1 lo Line 3 chusi ikkada exact ga type cheyandi:`,
       hint: 'Just edit the text inside `"..."` on line 1, and make sure `"AI Engineer"` and `"goal:"` stay in the print message.',
       solutionCode: `learner_name = "Alex"
 daily_goal = 1
@@ -205,13 +203,9 @@ for q in questions:
         'Type `step += 1` inside the `while` loop so it counts from 1 to 3 and prints `"Loop finished safely"` at the end!',
       starterCode: `step = 1
 max_steps = 3
-
 while step <= max_steps:
     print(f"Step {step}: checking tool")
-    # Type the line that adds 1 to step here (indented 4 spaces):
-    step += 0
-
-print("Loop finished safely")`,
+    # Line 5: ikkada step += 1 type cheyandi:`,
       hint: '`step += 1` adds 1 to `step` every round so it eventually passes `max_steps` and stops.',
       solutionCode: `step = 1
 max_steps = 3

@@ -46,9 +46,9 @@ describe('Complete Beginner End-to-End Journey', () => {
 
     // 3. 3-Box Practice: run incomplete starter -> see exact mistake -> load solution -> see Congrats!
     fireEvent.click(screen.getByRole('tab', { name: /2\. 3-Box Practice/i }));
-    expect(screen.getByText(/1\. How to Write \(Guide\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Write Your Code Here/i)).toBeInTheDocument();
-    expect(screen.getByText(/3\. Output \(What Prints\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/1\. Small Rule & Exact Code to Type/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Type Same Code Here/i)).toBeInTheDocument();
+    expect(screen.getByText(/3\. Expected & Printed Output/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
     expect(screen.getByText(/Where the mistake is:/i)).toBeInTheDocument();

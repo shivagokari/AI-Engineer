@@ -1026,9 +1026,24 @@ export function diagnosePythonMistake(
   code: string,
   result: PythonRunResult,
   expectedSnippets: string[],
-  language: 'tenglish' | 'english'
+  language: 'tenglish' | 'english',
+  solutionCode?: string
 ): MistakeDiagnosis {
   const te = language === 'tenglish';
+  const findFirstDiffLine = (): number | null => {
+    if (!solutionCode) return null;
+    const userLines = code.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd());
+    const solLines = solutionCode.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd());
+    const maxLen = Math.max(userLines.length, solLines.length);
+    for (let i = 0; i < maxLen; i += 1) {
+      if ((userLines[i] || '') !== (solLines[i] || '')) {
+        return i + 1;
+      }
+    }
+    return null;
+  };
+  const diffLine = findFirstDiffLine();
+
   if (!result.ok) {
     const err = result.stderr;
     if (err.includes('NameError')) {
@@ -1039,11 +1054,11 @@ export function diagnosePythonMistake(
           ? `Mistake: '${missingName}' computer ki teliyadu (NameError)`
           : `Mistake: '${missingName}' is not defined (NameError)`,
         where: te
-          ? `Mee code lo '${missingName}' ani rasaru kani quotes pettaledu leda mundu save cheyyaledu.`
-          : `You used '${missingName}' without quotes or before saving it.`,
+          ? `${diffLine ? `Line ${diffLine} lo ` : ''}'${missingName}' ani rasaru kani quotes pettaledu leda mundu save cheyyaledu.`
+          : `${diffLine ? `On line ${diffLine}, ` : ''}you used '${missingName}' without quotes or before saving it.`,
         howToFix: te
-          ? `Text aithe quotes ("${missingName}") pettandi, leda mundu line lo ${missingName} = ... ani save cheyandi.`
-          : `If it is text, wrap it in quotes ("${missingName}"). Otherwise define ${missingName} = ... above it.`,
+          ? `Text aithe quotes ("${missingName}") pettandi, leda Box 1 lo ${diffLine ? `Line ${diffLine}` : 'code'} tho compare cheyandi.`
+          : `If it is text, wrap it in quotes ("${missingName}"), or compare with Box 1.`,
       };
     }
     if (err.includes('infinite loop')) {
@@ -1062,24 +1077,27 @@ export function diagnosePythonMistake(
     }
     return {
       headline: te ? 'Syntax Mistake dorikindi' : 'Syntax Error in your code',
-      where: err,
+      where: diffLine
+        ? te
+          ? `Line ${diffLine} daggara syntax mistake undi (${err}).`
+          : `Syntax mistake near line ${diffLine} (${err}).`
+        : err,
       howToFix: te
-        ? 'Quotes (" "), brackets (), inka if/for/def chivara colon (:) sarigga unnayemo check cheyandi.'
-        : 'Check matching quotes (" "), parentheses (), and colons (:) on if/for/def lines.',
+        ? `Box 1 lo ${diffLine ? `Line ${diffLine}` : 'code'} chusi quotes (" "), brackets (), inka colon (:) exact ga match cheyandi.`
+        : `Compare ${diffLine ? `line ${diffLine} ` : ''}with Box 1 — check quotes (" "), parentheses (), and colons (:).`,
     };
   }
 
   const lowerOut = result.stdout.toLowerCase();
   const missing = expectedSnippets.filter((s) => !lowerOut.includes(s.toLowerCase()));
-  const trimmedLines = code.trim().split('\n').length;
   return {
-    headline: te ? 'Code run ayyindi, kani task inka complete avvaledu' : 'Code ran, but output does not match the task yet',
+    headline: te ? 'Code run ayyindi, kani expected output raledu' : 'Code ran, but output does not match Box 3 Expected Output yet',
     where: te
-      ? `Mee ${trimmedLines}-line code lo expected output (${missing.join(', ')}) raledu.`
-      : `Your ${trimmedLines}-line code did not print: ${missing.join(', ')}.`,
+      ? `${diffLine ? `Box 1 tho compare chesthe Line ${diffLine} daggara difference undi. ` : ''}Output lo (${missing.join(', ')}) miss ayyindi.`
+      : `${diffLine ? `Line ${diffLine} differs from Box 1. ` : ''}Missing in output: ${missing.join(', ')}.`,
     howToFix: te
-      ? `Task instructions chusi print(...) lo "${missing[0] || ''}" vachela update cheyandi.`
-      : `Update your code so print(...) includes "${missing[0] || ''}", or click Hint.`,
+      ? `Box 1 lo unna exact code ni Box 2 lo type cheyandi — appudu Box 3 lo exact output print avuthundi!`
+      : `Type the exact code shown in Box 1 into Box 2 so Box 3 matches the Expected Output!`,
   };
 }
 

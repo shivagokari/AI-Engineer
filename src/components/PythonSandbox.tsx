@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Play, CheckCircle2, RotateCcw, Lightbulb, Eye, AlertCircle } from 'lucide-react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { Play, CheckCircle2, RotateCcw, Lightbulb, AlertCircle, Trash2 } from 'lucide-react';
 import type { PracticeExercise } from '../types/quest';
 import type { LanguageMode } from '../i18n/uiStrings';
 import { UI_STRINGS } from '../i18n/uiStrings';
@@ -15,22 +15,22 @@ import { RichText } from './RichText';
 interface Props {
   lessonId: string;
   practice: PracticeExercise;
-  exampleCode: string;
+  theoryTips: string[];
   language: LanguageMode;
   isCompleted: boolean;
   onPracticePassed: (lessonId: string) => void;
 }
 
 /**
- * freeCodeCamp-style 3-Box Practice Workspace:
- * Box 1: How to Write (Example + Task)
- * Box 2: Write Here (Editable Code Box)
- * Box 3: Output (What Prints + Congrats / Exact Mistake Check)
+ * Ultra-clear 3-Box Practice Workspace:
+ * Box 1: Tiny Theory + Exact Code to Type (zero horizontal scroll cutoff)
+ * Box 2: Type Same Code Here (with Tab 4-space, auto-indent after :, Ctrl+Enter Run)
+ * Box 3: Expected Output (what should print) + Your Actual Output + Congrats / Exact Line Mistake
  */
 export function PythonSandbox({
   lessonId,
   practice,
-  exampleCode,
+  theoryTips,
   language,
   isCompleted,
   onPracticePassed,
@@ -42,6 +42,11 @@ export function PythonSandbox({
   const [passed, setPassed] = useState<boolean | null>(null);
   const [diagnosis, setDiagnosis] = useState<MistakeDiagnosis | null>(null);
   const [showHint, setShowHint] = useState(false);
+
+  const expectedOutputPreview = useMemo(() => {
+    const expectedRun = runPythonSafely(practice.solutionCode);
+    return expectedRun.ok ? expectedRun.stdout : practice.expectedOutputContains.join('\n');
+  }, [practice.solutionCode, practice.expectedOutputContains]);
 
   useEffect(() => {
     setCode(practice.starterCode);
@@ -60,7 +65,46 @@ export function PythonSandbox({
       setDiagnosis(null);
       onPracticePassed(lessonId);
     } else {
-      setDiagnosis(diagnosePythonMistake(code, run, practice.expectedOutputContains, language));
+      setDiagnosis(
+        diagnosePythonMistake(code, run, practice.expectedOutputContains, language, practice.solutionCode)
+      );
+    }
+  };
+
+  const handleEditorKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleRun();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const next = `${code.slice(0, start)}    ${code.slice(end)}`;
+      setCode(next);
+      window.requestAnimationFrame(() => {
+        el.selectionStart = el.selectionEnd = start + 4;
+      });
+      return;
+    }
+    if (e.key === 'Enter') {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+      const currentLine = code.slice(lineStart, start);
+      const leadingSpaces = currentLine.match(/^\s*/)?.[0] || '';
+      const extraIndent = currentLine.trimEnd().endsWith(':') ? '    ' : '';
+      if (leadingSpaces || extraIndent) {
+        e.preventDefault();
+        const insert = `\n${leadingSpaces}${extraIndent}`;
+        const next = `${code.slice(0, start)}${insert}${code.slice(end)}`;
+        setCode(next);
+        window.requestAnimationFrame(() => {
+          el.selectionStart = el.selectionEnd = start + insert.length;
+        });
+      }
     }
   };
 
@@ -71,8 +115,8 @@ export function PythonSandbox({
           <h3 style={{ fontSize: '1.22rem' }}>{practice.title}</h3>
           <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 2 }}>
             {te
-              ? 'Box 1 lo ela rayalo chudandi -> Box 2 lo meeru type cheyandi -> Box 3 lo result print avuthundi!'
-              : 'Box 1 shows how to write it -> Box 2 is where you type -> Box 3 prints your output!'}
+              ? 'Box 1 lo code chudandi -> Box 2 lo same type cheyandi -> Run nokkithe Box 3 lo output print avuthundi!'
+              : 'Look at Box 1 -> Type the same code in Box 2 -> Click Run to print in Box 3!'}
           </p>
         </div>
         {isCompleted && (
@@ -83,26 +127,45 @@ export function PythonSandbox({
       </div>
 
       <div className="fcc-three-box">
-        {/* BOX 1: How to Write */}
+        {/* BOX 1: Small Theory + Exact Code to Type */}
         <div className="fcc-box">
           <div className="fcc-box-head">
-            {te ? '1. Ela Rayali (How to Write)' : '1. How to Write (Guide)'}
+            {te ? '1. Chinna Theory & Idi Type Cheyandi' : '1. Small Rule & Exact Code to Type'}
           </div>
-          <p style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-            <RichText text={practice.prompt} />
-          </p>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-            {te ? 'Example Pattern:' : 'Example Pattern:'}
+
+          <div style={{ background: 'var(--bg-canvas)', borderRadius: 8, padding: 10, fontSize: '0.86rem', display: 'grid', gap: 4 }}>
+            <strong style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              {te ? 'Gurthu Pettukondi (Tiny Rules):' : 'Remember:'}
+            </strong>
+            {theoryTips.slice(0, 2).map((tip) => (
+              <div key={tip}>• <RichText text={tip} /></div>
+            ))}
           </div>
-          <pre className="code-block" style={{ margin: 0, fontSize: '0.8rem', padding: '12px' }}>
-            <code>{exampleCode}</code>
+
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+            {te ? 'Box 2 lo Exact Ga Ee Code Type Cheyandi:' : 'Type This Exact Code in Box 2:'}
+          </div>
+
+          <pre
+            className="code-block"
+            style={{
+              margin: 0,
+              fontSize: '0.81rem',
+              padding: '12px',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              overflowX: 'visible',
+            }}
+          >
+            <code>{practice.solutionCode}</code>
           </pre>
+
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 'auto' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowHint((h) => !h)}>
               <Lightbulb size={14} /> {showHint ? ui.hideHintBtn : ui.showHintBtn}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCode(practice.solutionCode)}>
-              <Eye size={14} /> {ui.loadSolutionBtn}
+              {ui.loadSolutionBtn}
             </button>
             <button
               type="button"
@@ -118,7 +181,7 @@ export function PythonSandbox({
             </button>
           </div>
           {showHint && (
-            <div className="analogy-box" style={{ margin: 0, padding: '10px 12px', fontSize: '0.86rem' }}>
+            <div className="analogy-box" style={{ margin: 0, padding: '10px 12px', fontSize: '0.85rem' }}>
               <strong>Hint:</strong> <RichText text={practice.hint} />
             </div>
           )}
@@ -126,88 +189,130 @@ export function PythonSandbox({
 
         {/* BOX 2: Write Here */}
         <div className="fcc-box">
-          <label htmlFor={`py-editor-${lessonId}`} className="fcc-box-head">
-            {te ? '2. Ikkada Mee Code Rayandi (Write Here)' : '2. Write Your Code Here'}
-          </label>
+          <div className="fcc-box-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <label htmlFor={`py-editor-${lessonId}`}>
+              {te ? '2. Ikkada Same Type Cheyandi' : '2. Type Same Code Here'}
+            </label>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ padding: '3px 8px', fontSize: '0.74rem' }}
+              onClick={() => {
+                setCode('');
+                setResult(null);
+                setPassed(null);
+                setDiagnosis(null);
+              }}
+            >
+              <Trash2 size={12} /> {te ? 'Clear' : 'Clear'}
+            </button>
+          </div>
           <textarea
             id={`py-editor-${lessonId}`}
             className="code-editor"
             style={{ flex: 1, minHeight: 230 }}
             value={code}
             onChange={(e) => setCode(e.target.value)}
+            onKeyDown={handleEditorKeyDown}
             spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            data-gramm="false"
           />
           <button type="button" className="btn btn-emerald" onClick={handleRun}>
-            <Play size={16} /> {ui.runPythonBtn}
+            <Play size={16} /> {ui.runPythonBtn} (Ctrl+Enter)
           </button>
         </div>
 
-        {/* BOX 3: Printed Output + Check */}
+        {/* BOX 3: Expected Output + Actual Printed Output */}
         <div className="fcc-box">
           <div className="fcc-box-head">
-            {te ? '3. Mee Output (Print Ikkada Vastundi)' : '3. Output (What Prints)'}
+            {te ? '3. Output (Run Chesaka Idi Ravali)' : '3. Expected & Printed Output'}
           </div>
-          {!result ? (
-            <div
+
+          <div>
+            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
+              {te ? 'Expected Output (Ilanti Output Ravali):' : 'Expected Output:'}
+            </div>
+            <pre
+              className="output-console"
               style={{
-                flex: 1,
-                borderRadius: 10,
-                backgroundColor: '#131b27',
-                color: '#94a3b8',
-                padding: 14,
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.84rem',
+                margin: 0,
+                minHeight: 46,
+                backgroundColor: '#1b2636',
+                color: '#cbd5e1',
+                fontSize: '0.81rem',
               }}
             >
-              {te
-                ? 'Box 2 lo type chesi "Code Run & Check Cheyandi" click chesthe output ikkada print avuthundi...'
-                : 'Type in Box 2 and click Run & Check to see your printed output here...'}
+              {expectedOutputPreview}
+            </pre>
+          </div>
+
+          <div>
+            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
+              {te ? 'Mee Printed Output:' : 'Your Printed Output:'}
             </div>
-          ) : (
-            <div style={{ display: 'grid', gap: 10 }}>
-              <pre className={`output-console ${result.ok ? '' : 'is-error'}`} style={{ margin: 0, minHeight: 90 }}>
+            {!result ? (
+              <div
+                style={{
+                  borderRadius: 8,
+                  backgroundColor: '#0e1520',
+                  color: '#94a3b8',
+                  padding: 12,
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.82rem',
+                  minHeight: 72,
+                }}
+              >
+                {te
+                  ? 'Box 2 lo type chesi green Run button click cheyandi...'
+                  : 'Type in Box 2 and click Run to see your output here...'}
+              </div>
+            ) : (
+              <pre className={`output-console ${result.ok ? '' : 'is-error'}`} style={{ margin: 0, minHeight: 72 }}>
                 {result.ok ? result.stdout || '(No output printed)' : `${result.stdout ? `${result.stdout}\n` : ''}${result.stderr}`}
               </pre>
+            )}
+          </div>
 
-              {passed && (
-                <div
-                  role="status"
-                  style={{
-                    padding: '12px 14px',
-                    borderRadius: 10,
-                    backgroundColor: 'var(--accent-emerald-soft)',
-                    borderLeft: '4px solid var(--accent-emerald)',
-                    display: 'grid',
-                    gap: 4,
-                  }}
-                >
-                  <strong style={{ color: '#065f46', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <CheckCircle2 size={17} />
-                    {te ? 'Shabash! Congratulations — Mee Code 100% Correct!' : 'Congratulations — Your Code Passed!'}
-                  </strong>
-                  <span style={{ fontSize: '0.88rem', color: '#064e3b' }}>
-                    {te
-                      ? 'Super! Meeru sarigga type chesaru (+25 XP saved). Ippudu Quiz try cheyandi!'
-                      : 'Great job! (+25 XP saved). Now try the Quick Quiz!'}
-                  </span>
-                </div>
-              )}
+          {passed && (
+            <div
+              role="status"
+              style={{
+                padding: '12px 14px',
+                borderRadius: 10,
+                backgroundColor: 'var(--accent-emerald-soft)',
+                borderLeft: '4px solid var(--accent-emerald)',
+                display: 'grid',
+                gap: 4,
+              }}
+            >
+              <strong style={{ color: '#065f46', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <CheckCircle2 size={17} />
+                {te ? 'Shabash! Congratulations — Mee Code 100% Correct!' : 'Congratulations — Your Code Passed!'}
+              </strong>
+              <span style={{ fontSize: '0.86rem', color: '#064e3b' }}>
+                {te
+                  ? 'Super! Exact output vachindi (+25 XP saved). Ippudu Quiz try cheyandi!'
+                  : 'Great job! Output matches (+25 XP saved). Try the Quick Quiz next!'}
+              </span>
+            </div>
+          )}
 
-              {passed === false && diagnosis && (
-                <div role="status" className="mistake-box" style={{ margin: 0, padding: '12px 14px', display: 'grid', gap: 4 }}>
-                  <strong style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9f1239', fontSize: '0.92rem' }}>
-                    <AlertCircle size={16} /> {diagnosis.headline}
-                  </strong>
-                  <div style={{ fontSize: '0.86rem' }}>
-                    <strong>{te ? 'Mistake Ekkada Undi: ' : 'Where the mistake is: '}</strong>
-                    {diagnosis.where}
-                  </div>
-                  <div style={{ fontSize: '0.86rem' }}>
-                    <strong>{te ? 'Ela Fix Cheyali: ' : 'How to fix it: '}</strong>
-                    {diagnosis.howToFix}
-                  </div>
-                </div>
-              )}
+          {passed === false && diagnosis && (
+            <div role="status" className="mistake-box" style={{ margin: 0, padding: '12px 14px', display: 'grid', gap: 4 }}>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9f1239', fontSize: '0.9rem' }}>
+                <AlertCircle size={16} /> {diagnosis.headline}
+              </strong>
+              <div style={{ fontSize: '0.85rem' }}>
+                <strong>{te ? 'Mistake Ekkada Undi: ' : 'Where the mistake is: '}</strong>
+                {diagnosis.where}
+              </div>
+              <div style={{ fontSize: '0.85rem' }}>
+                <strong>{te ? 'Ela Fix Cheyali: ' : 'How to fix it: '}</strong>
+                {diagnosis.howToFix}
+              </div>
             </div>
           )}
         </div>
