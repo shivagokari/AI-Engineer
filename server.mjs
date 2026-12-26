@@ -98,7 +98,8 @@ const server = http.createServer(async (req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-server.listen(PORT, () => {
+const HOST = process.env.HOST || '127.0.0.1';
+server.listen(PORT, HOST, () => {
   const { configured } = getGeminiConfig();
-  console.log(`AI Engineering Quest server running at http://localhost:${PORT} (Gemini API: ${configured ? 'configured' : 'offline-tutor mode'})`);
+  console.log(`AI Engineering Quest server running at http://${HOST}:${PORT} (Gemini API: ${configured ? 'configured' : 'offline-tutor mode'})`);
 });
