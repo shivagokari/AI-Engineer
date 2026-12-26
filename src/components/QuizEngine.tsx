@@ -9,11 +9,14 @@ import {
   ListChecks,
 } from 'lucide-react';
 import type { Lesson, QuizAttempt } from '../types/quest';
+import type { LanguageMode } from '../i18n/uiStrings';
+import { UI_STRINGS } from '../i18n/uiStrings';
 import { PASS_PERCENTAGE, calculateQuizResult, type QuizCalculationResult } from '../utils/progressStore';
 import { RichText } from './RichText';
 
 interface Props {
   lesson: Lesson;
+  language: LanguageMode;
   existingAttempt?: QuizAttempt;
   hasNextLesson: boolean;
   onSubmitQuiz: (answers: Record<string, number>) => QuizCalculationResult;
@@ -23,12 +26,14 @@ interface Props {
 
 export function QuizEngine({
   lesson,
+  language,
   existingAttempt,
   hasNextLesson,
   onSubmitQuiz,
   onOpenRevision,
   onNextLesson,
 }: Props) {
+  const ui = UI_STRINGS[language];
   const [answers, setAnswers] = useState<Record<string, number>>(existingAttempt?.answers || {});
   const [submittedResult, setSubmittedResult] = useState<QuizCalculationResult | null>(
     existingAttempt ? calculateQuizResult(lesson, existingAttempt.answers) : null
@@ -134,7 +139,15 @@ export function QuizEngine({
               fontSize: '0.94rem',
             }}
           >
-            <strong>{isCorrect ? 'Why this is right: ' : `Correct Answer (${String.fromCharCode(65 + q.correctIndex)}): `}</strong>
+            <strong>
+              {isCorrect
+                ? language === 'tenglish'
+                  ? 'Idhi Enduku Correct Ante: '
+                  : 'Why this is right: '
+                : language === 'tenglish'
+                  ? `Correct Answer (${String.fromCharCode(65 + q.correctIndex)}) Endukante: `
+                  : `Correct Answer (${String.fromCharCode(65 + q.correctIndex)}): `}
+            </strong>
             <RichText text={q.explanation} />
           </div>
         )}
@@ -147,7 +160,9 @@ export function QuizEngine({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
         <div>
           <span className="pill-tag pill-sky">Quick Check · {lesson.quiz.length} Questions</span>
-          <h3 style={{ marginTop: 8, fontSize: '1.25rem' }}>Day {lesson.day} Quiz (Pass at {PASS_PERCENTAGE}%)</h3>
+          <h3 style={{ marginTop: 8, fontSize: '1.25rem' }}>
+            {ui.quizTitlePrefix} {lesson.day} Quiz ({ui.quizPassLabel})
+          </h3>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
@@ -193,22 +208,26 @@ export function QuizEngine({
               </strong>
               <p style={{ marginTop: 4, fontSize: '0.94rem' }}>
                 {submittedResult.wrongQuestions.length === 0
-                  ? 'Awesome job! You got every single question right.'
-                  : `${submittedResult.wrongQuestions.length} incorrect answer(s) explained below and saved to your Revision tab.`}
+                  ? language === 'tenglish'
+                    ? 'Super! Anni questions correct ga chepparu.'
+                    : 'Awesome job! You got every single question right.'
+                  : language === 'tenglish'
+                    ? `${submittedResult.wrongQuestions.length} incorrect answer(s) kinda explain chesam inka Revision tab lo save ayyayi.`
+                    : `${submittedResult.wrongQuestions.length} incorrect answer(s) explained below and saved to your Revision tab.`}
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleRetake}>
-                <RotateCcw size={15} /> Retake Quiz
+                <RotateCcw size={15} /> {ui.retakeQuizBtn}
               </button>
               {submittedResult.wrongQuestions.length > 0 && (
                 <button type="button" className="btn btn-amber btn-sm" onClick={onOpenRevision}>
-                  <BookOpenCheck size={15} /> Review Mistakes
+                  <BookOpenCheck size={15} /> {ui.reviewMistakesBtn}
                 </button>
               )}
               {submittedResult.passed && hasNextLesson && (
                 <button type="button" className="btn btn-emerald btn-sm" onClick={onNextLesson}>
-                  Next Lesson <ArrowRight size={15} />
+                  {ui.nextLessonBtn} <ArrowRight size={15} />
                 </button>
               )}
             </div>
@@ -230,7 +249,7 @@ export function QuizEngine({
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
             >
-              <ArrowLeft size={15} /> Previous Question
+              <ArrowLeft size={15} /> Previous
             </button>
 
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
@@ -265,11 +284,11 @@ export function QuizEngine({
                 className="btn btn-primary btn-sm"
                 onClick={() => setCurrentIdx((i) => Math.min(lesson.quiz.length - 1, i + 1))}
               >
-                Next Question <ArrowRight size={15} />
+                Next <ArrowRight size={15} />
               </button>
             ) : (
               <button type="button" className="btn btn-amber" disabled={!allAnswered} onClick={handleSubmit}>
-                Submit Quiz &amp; Save Progress
+                {ui.submitQuizBtn}
               </button>
             )}
           </div>
@@ -280,11 +299,13 @@ export function QuizEngine({
         <div style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             {allAnswered
-              ? 'All questions answered! Submit to see your score and explanations.'
-              : `Answer all ${lesson.quiz.length} questions to submit (${lesson.quiz.length - answeredCount} left).`}
+              ? language === 'tenglish'
+                ? 'Anni questions answer chesaru — ipudu submit cheyandi!'
+                : 'All questions answered! Submit to see your score and explanations.'
+              : `${lesson.quiz.length - answeredCount} left to answer.`}
           </span>
           <button type="button" className="btn btn-amber" disabled={!allAnswered} onClick={handleSubmit}>
-            Submit Quiz &amp; Save Progress
+            {ui.submitQuizBtn}
           </button>
         </div>
       )}

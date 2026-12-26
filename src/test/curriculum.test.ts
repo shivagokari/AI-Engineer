@@ -5,6 +5,8 @@ import {
   ROADMAP_AREAS,
   ROADMAP_CONCEPTS,
 } from '../data/curriculum';
+import { LESSON_TENGLISH } from '../i18n/lessonTranslations';
+import { WHAT_IF_SCENARIOS } from '../i18n/whatIfSimulations';
 import { runPythonSafely, verifyPracticeOutput } from '../utils/pythonRunner';
 
 describe('Curriculum & Roadmap Integrity', () => {
@@ -52,6 +54,10 @@ describe('Curriculum & Roadmap Integrity', () => {
 
   it('executes every lesson codeExample and practice solutionCode cleanly in the Python sandbox', () => {
     for (const lesson of LESSONS) {
+      expect(LESSON_TENGLISH[lesson.id], `Missing Tenglish content for ${lesson.id}`).toBeDefined();
+      expect(WHAT_IF_SCENARIOS[lesson.animationKind].tenglish.length).toBeGreaterThanOrEqual(2);
+      expect(WHAT_IF_SCENARIOS[lesson.animationKind].english.length).toBeGreaterThanOrEqual(2);
+
       const exampleRun = runPythonSafely(lesson.codeExample);
       expect(exampleRun.ok, `Example failed in ${lesson.id}: ${exampleRun.stderr}`).toBe(true);
 

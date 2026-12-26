@@ -23,6 +23,8 @@ import {
   getPrevLesson,
 } from './data/curriculum';
 import type { ActiveView, Lesson, UserProgress } from './types/quest';
+import { UI_STRINGS, type LanguageMode } from './i18n/uiStrings';
+import { LESSON_TENGLISH } from './i18n/lessonTranslations';
 import {
   createInitialProgress,
   exportProgressJson,
@@ -42,7 +44,20 @@ import { RoadmapMapView } from './components/RoadmapMapView';
 import { RevisionView } from './components/RevisionView';
 import { ProjectsView } from './components/ProjectsView';
 
+const LANG_STORAGE_KEY = 'ai_engineering_quest_lang_v1';
+
+function loadInitialLanguage(): LanguageMode {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'english' || saved === 'tenglish') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'tenglish';
+}
+
 export function App() {
+  const [language, setLanguage] = useState<LanguageMode>(() => loadInitialLanguage());
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress(LESSONS[0].id));
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [activeLessonId, setActiveLessonId] = useState<string>(() =>
@@ -55,9 +70,19 @@ export function App() {
     saveProgress(progress);
   }, [progress]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, language);
+    } catch {
+      // ignore storage errors
+    }
+  }, [language]);
+
+  const ui = UI_STRINGS[language];
   const dueMistakes = getDueMistakes(progress);
   const resumeLessonId = getResumeLessonId(progress, LESSONS);
   const resumeLesson = getLessonById(resumeLessonId);
+  const resumeTitle = (language === 'tenglish' ? LESSON_TENGLISH[resumeLesson.id]?.title : undefined) || resumeLesson.title;
   const activeLesson = getLessonById(activeLessonId);
   const isBrandNewBeginner =
     !progress.startedFromZero &&
@@ -126,16 +151,35 @@ export function App() {
     const fresh = createInitialProgress(LESSONS[0].id);
     setProgress(fresh);
     setActiveLessonId(LESSONS[0].id);
-    setBackupFeedback('Progress reset to Day 1.');
+    setBackupFeedback(language === 'tenglish' ? 'Progress Day 1 ki reset ayyindi.' : 'Progress reset to Day 1.');
   };
 
   const navItems: Array<{ id: ActiveView; label: string; badge?: number }> = [
-    { id: 'home', label: 'Home' },
-    { id: 'roadmap', label: 'Roadmap Map' },
-    { id: 'lesson', label: `Day ${activeLesson.day}` },
-    { id: 'revision', label: 'Revision', badge: dueMistakes.length },
-    { id: 'projects', label: 'Projects' },
+    { id: 'home', label: ui.navHome },
+    { id: 'roadmap', label: ui.navRoadmap },
+    { id: 'lesson', label: `${ui.navDayPrefix} ${activeLesson.day}` },
+    { id: 'revision', label: ui.navRevision, badge: dueMistakes.length },
+    { id: 'projects', label: ui.navProjects },
   ];
+
+  const renderLanguageToggle = () => (
+    <div className="lang-switch" role="group" aria-label="Language switcher">
+      <button
+        type="button"
+        className={`lang-btn ${language === 'tenglish' ? 'is-active' : ''}`}
+        onClick={() => setLanguage('tenglish')}
+      >
+        Tenglish
+      </button>
+      <button
+        type="button"
+        className={`lang-btn ${language === 'english' ? 'is-active' : ''}`}
+        onClick={() => setLanguage('english')}
+      >
+        English
+      </button>
+    </div>
+  );
 
   return (
     <div className="app-shell">
@@ -147,7 +191,7 @@ export function App() {
             </span>
             <span>
               <span className="brand-title">AI Engineering Quest</span>
-              <span className="brand-sub">Learn from Zero, Step by Step</span>
+              <span className="brand-sub">{ui.brandSub}</span>
             </span>
           </button>
 
@@ -168,6 +212,7 @@ export function App() {
           </nav>
 
           <div className="header-actions">
+            {renderLanguageToggle()}
             <span className="xp-pill" title="Learning XP & Streak">
               <Flame size={15} /> {progress.xp} XP · {progress.streakDays}d
             </span>
@@ -184,6 +229,10 @@ export function App() {
         </div>
 
         <div className={`mobile-drawer ${mobileMenuOpen ? 'is-open' : ''}`}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Language:</span>
+            {renderLanguageToggle()}
+          </div>
           {navItems.map((item) => (
             <button
               key={`mob-${item.id}`}
@@ -207,17 +256,15 @@ export function App() {
               {/* Clean Single-Focus Welcome Hero */}
               <section className="hero-single">
                 <span className="pill-tag pill-amber">
-                  {isBrandNewBeginner ? 'No Coding Experience Needed' : 'Welcome Back · Progress Saved'}
+                  {isBrandNewBeginner ? ui.heroBadgeNew : ui.heroBadgeReturn}
                 </span>
                 <h1 className="hero-title">
                   {isBrandNewBeginner
-                    ? 'Learn AI Engineering From Zero — Like a Friendly Guide Beside You.'
-                    : `Ready for Day ${resumeLesson.day}: ${resumeLesson.title}`}
+                    ? ui.heroTitleNew
+                    : `${ui.heroTitleReturnPrefix} ${resumeLesson.day}: ${resumeTitle}`}
                 </h1>
                 <p className="hero-lead">
-                  {isBrandNewBeginner
-                    ? 'Start with tiny, simple Python stories anyone can understand. Play with interactive visual labs, run safe code right here, and test yourself with 10 friendly questions a day.'
-                    : `Pick up right where you left off. Your lessons, code exercises, and mistake reviews are saved automatically.`}
+                  {isBrandNewBeginner ? ui.heroLeadNew : ui.heroLeadReturn}
                 </p>
                 <div className="hero-actions">
                   <button
@@ -225,11 +272,11 @@ export function App() {
                     className="btn btn-amber"
                     onClick={() => openLesson(isBrandNewBeginner ? LESSONS[0].id : resumeLessonId)}
                   >
-                    {isBrandNewBeginner ? 'Start From Zero (Day 1 Python)' : `Resume Day ${resumeLesson.day}`}
+                    {isBrandNewBeginner ? ui.btnStartZero : `${ui.btnResumePrefix} ${resumeLesson.day}`}
                     <ArrowRight size={17} />
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={() => navigateView('roadmap')}>
-                    <MapIcon size={17} /> View Visual Roadmap
+                    <MapIcon size={17} /> {ui.btnViewMap}
                   </button>
                 </div>
               </section>
@@ -237,19 +284,19 @@ export function App() {
               {/* Calm 3-number progress bar */}
               <section className="stats-grid" aria-label="Learning Progress Summary">
                 <div className="stat-card">
-                  <div className="stat-label">Daily Lessons Done</div>
+                  <div className="stat-label">{ui.statLessons}</div>
                   <div className="stat-value">
                     {progress.completedLessonIds.length} / {LESSONS.length}
                   </div>
                 </div>
                 <div className="stat-card">
-                  <div className="stat-label">Concepts Practiced</div>
+                  <div className="stat-label">{ui.statConcepts}</div>
                   <div className="stat-value">
                     {progress.masteredConceptIds.length} / {ALL_CONCEPTS.length}
                   </div>
                 </div>
                 <div className="stat-card">
-                  <div className="stat-label">Mistakes to Review</div>
+                  <div className="stat-label">{ui.statMistakes}</div>
                   <div className="stat-value">{dueMistakes.length}</div>
                 </div>
               </section>
@@ -258,13 +305,11 @@ export function App() {
               <section className="surface-card" style={{ display: 'grid', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                   <div>
-                    <h2 style={{ fontSize: '1.25rem' }}>Your Simple Step-by-Step Map</h2>
-                    <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                      Follow one stepping stone at a time from Python basics to shipping real AI apps.
-                    </p>
+                    <h2 style={{ fontSize: '1.25rem' }}>{ui.pathHeading}</h2>
+                    <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 2 }}>{ui.pathSub}</p>
                   </div>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => openLesson('day-01-python-zero')}>
-                    <BookOpen size={15} /> Day 1 Python
+                    <BookOpen size={15} /> {ui.btnDay1Shortcut}
                   </button>
                 </div>
 
@@ -320,7 +365,7 @@ export function App() {
               <section className="surface-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                   <CheckCircle2 size={15} style={{ color: 'var(--accent-emerald)', verticalAlign: 'text-bottom', marginRight: 6 }} />
-                  {backupFeedback || 'Auto-saved in your browser. Export anytime for backup.'}
+                  {backupFeedback || ui.autoSaveNote}
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={handleExport}>
@@ -347,6 +392,7 @@ export function App() {
             <RoadmapMapView
               progress={progress}
               lessons={LESSONS}
+              language={language}
               onOpenLesson={openLesson}
               onToggleConcept={handleToggleConcept}
             />
@@ -357,6 +403,7 @@ export function App() {
               lesson={activeLesson}
               allLessons={LESSONS}
               progress={progress}
+              language={language}
               prevLesson={getPrevLesson(activeLesson.id)}
               nextLesson={getNextLesson(activeLesson.id)}
               onSelectLesson={openLesson}
@@ -370,6 +417,7 @@ export function App() {
             <RevisionView
               progress={progress}
               lessons={LESSONS}
+              language={language}
               onReviewMistake={handleReviewMistake}
               onOpenLesson={openLesson}
             />
@@ -384,14 +432,14 @@ export function App() {
       <footer style={{ borderTop: '1px solid var(--border-subtle)', padding: '16px 0', backgroundColor: 'var(--bg-surface)' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={14} /> AI Engineering Quest · Zero to Production Roadmap
+            <Sparkles size={14} /> AI Engineering Quest · {ui.brandSub}
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigateView('roadmap')}>
-              Roadmap Map
+              {ui.navRoadmap}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigateView('projects')}>
-              <Rocket size={13} /> Projects
+              <Rocket size={13} /> {ui.navProjects}
             </button>
           </span>
         </div>

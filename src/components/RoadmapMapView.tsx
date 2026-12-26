@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Check, ArrowRight, Compass, Layers } from 'lucide-react';
 import type { Lesson, RoadmapConcept, UserProgress } from '../types/quest';
+import type { LanguageMode } from '../i18n/uiStrings';
+import { LESSON_TENGLISH } from '../i18n/lessonTranslations';
 import {
   FOUNDATION_MILESTONES,
   ROADMAP_AREAS,
@@ -12,11 +14,12 @@ import {
 interface Props {
   progress: UserProgress;
   lessons: Lesson[];
+  language: LanguageMode;
   onOpenLesson: (lessonId: string) => void;
   onToggleConcept: (conceptId: string) => void;
 }
 
-export function RoadmapMapView({ progress, lessons, onOpenLesson, onToggleConcept }: Props) {
+export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onToggleConcept }: Props) {
   const [selectedAreaId, setSelectedAreaId] = useState<string>('llm');
   const [selectedConcept, setSelectedConcept] = useState<RoadmapConcept | null>(null);
 
@@ -34,10 +37,12 @@ export function RoadmapMapView({ progress, lessons, onOpenLesson, onToggleConcep
           <div>
             <span className="pill-tag pill-amber">8 Areas · 20 Concepts Each · 160 Concepts</span>
             <h2 style={{ marginTop: 10, fontFamily: 'var(--font-serif)', fontSize: '1.9rem' }}>
-              Interactive AI Engineer Roadmap Map
+              {language === 'tenglish' ? '160-Concept Visual AI Engineer Map' : 'Interactive AI Engineer Roadmap Map'}
             </h2>
             <p style={{ color: '#c8d3e0', marginTop: 6, maxWidth: '64ch' }}>
-              Click any tile to inspect the concept, mark it mastered after coding with it, or jump straight into its daily lesson.
+              {language === 'tenglish'
+                ? 'Ee grid lo ye box click chesina aa concept gurinchi chudachu, code lo vaadaka tick cheyachu, leda direct ga lesson open cheyachu!'
+                : 'Click any tile to inspect the concept, mark it mastered after coding with it, or jump straight into its daily lesson.'}
             </p>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -309,6 +314,7 @@ export function RoadmapMapView({ progress, lessons, onOpenLesson, onToggleConcep
             {lessons.map((lesson) => {
               const done = completedLessonsSet.has(lesson.id);
               const attempt = progress.quizAttempts[lesson.id];
+              const tl = language === 'tenglish' ? LESSON_TENGLISH[lesson.id] : undefined;
               return (
                 <button
                   key={lesson.id}
@@ -330,12 +336,12 @@ export function RoadmapMapView({ progress, lessons, onOpenLesson, onToggleConcep
                 >
                   <div>
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      Day {lesson.day} · {lesson.phaseBadge}
+                      Day {lesson.day} · {tl?.phaseBadge || lesson.phaseBadge}
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: '0.93rem' }}>{lesson.title}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.93rem' }}>{tl?.title || lesson.title}</div>
                   </div>
                   <span className={`pill-tag ${done ? 'pill-emerald' : 'pill-sky'}`}>
-                    {done ? `Done (${attempt?.percentage ?? 100}%)` : 'Open'}
+                    {done ? `Done (${attempt?.percentage ?? 100}%)` : language === 'tenglish' ? 'Open Cheyi' : 'Open'}
                   </span>
                 </button>
               );

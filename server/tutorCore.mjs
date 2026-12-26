@@ -52,6 +52,7 @@ export function getGeminiConfig() {
 function buildOfflineTutorReply(payload) {
   const q = String(payload.question || '').trim();
   const lower = q.toLowerCase();
+  const lang = payload.language === 'tenglish' ? 'tenglish' : 'english';
   const title = payload.lessonTitle || 'this lesson';
   const analogy = payload.beginnerAnalogy || '';
   const summary = payload.lessonSummary || '';
@@ -65,54 +66,87 @@ function buildOfflineTutorReply(payload) {
   });
 
   const sections = [];
-  sections.push(`**Built-in Tutor (${title})**`);
+  sections.push(
+    lang === 'tenglish'
+      ? `**Built-in Tenglish Tutor (${title})**`
+      : `**Built-in Tutor (${title})**`
+  );
 
-  if (lower.includes('example') || lower.includes('code') || lower.includes('how') || lower.includes('work')) {
+  if (lower.includes('example') || lower.includes('code') || lower.includes('how') || lower.includes('ela') || lower.includes('work')) {
     if (analogy) {
-      sections.push(`**Plain-English Intuition:** ${analogy}`);
+      sections.push(
+        lang === 'tenglish'
+          ? `**Simple Story:** ${analogy}`
+          : `**Plain-English Intuition:** ${analogy}`
+      );
     }
     if (codeExample) {
       const snippet = codeExample.split('\n').slice(0, 10).join('\n');
-      sections.push(`**Practical Pattern to Notice:**\n\`\`\`python\n${snippet}\n\`\`\``);
+      sections.push(
+        lang === 'tenglish'
+          ? `**Code Pattern Chudandi:**\n\`\`\`python\n${snippet}\n\`\`\``
+          : `**Practical Pattern to Notice:**\n\`\`\`python\n${snippet}\n\`\`\``
+      );
     }
-  } else if (lower.includes('mistake') || lower.includes('error') || lower.includes('bug') || lower.includes('wrong') || lower.includes('fail')) {
+  } else if (lower.includes('mistake') || lower.includes('tappu') || lower.includes('error') || lower.includes('bug') || lower.includes('wrong')) {
     if (commonMistake) {
-      sections.push(`**Most Common Pitfall Here:** ${commonMistake}`);
+      sections.push(
+        lang === 'tenglish'
+          ? `**Ee Tappu Cheyyakandi:** ${commonMistake}`
+          : `**Most Common Pitfall Here:** ${commonMistake}`
+      );
     }
     if (analogy) {
-      sections.push(`**Remember the Rule of Thumb:** ${analogy}`);
+      sections.push(
+        lang === 'tenglish'
+          ? `**Gurthu Pettukovalsina Story:** ${analogy}`
+          : `**Remember the Rule of Thumb:** ${analogy}`
+      );
     }
   } else {
     if (summary) {
-      sections.push(`**Core Idea:** ${summary}`);
+      sections.push(
+        lang === 'tenglish' ? `**Main Idea (Easy Ga):** ${summary}` : `**Core Idea:** ${summary}`
+      );
     }
     if (analogy) {
-      sections.push(`**Everyday Analogy:** ${analogy}`);
+      sections.push(
+        lang === 'tenglish' ? `**Everyday Story:** ${analogy}` : `**Everyday Analogy:** ${analogy}`
+      );
     }
   }
 
   if (matchedPoints.length > 0) {
     sections.push(
-      `**Relevant Key Points for Your Question:**\n${matchedPoints.slice(0, 3).map((p) => `- ${p}`).join('\n')}`
+      `**${lang === 'tenglish' ? 'Mee Question Ki Points:' : 'Relevant Key Points:'}**\n${matchedPoints.slice(0, 3).map((p) => `- ${p}`).join('\n')}`
     );
   } else if (keyPoints.length > 0) {
     sections.push(
-      `**What to Focus On Next:**\n${keyPoints.slice(0, 3).map((p) => `- ${p}`).join('\n')}`
+      `**${lang === 'tenglish' ? 'Mukhyamaina Points:' : 'What to Focus On Next:'}**\n${keyPoints.slice(0, 3).map((p) => `- ${p}`).join('\n')}`
     );
   }
 
   sections.push(
-    `**Try This Step:** Run the practice snippet in the Python sandbox, change one value, and complete the 10-question check to lock this concept into your revision queue.`
+    lang === 'tenglish'
+      ? '**Next Step Try Cheyandi:** Sandbox lo oka chinna value marchi code run cheyandi, tarvata 10-question quiz try cheyandi!'
+      : '**Try This Step:** Run the practice snippet in the Python sandbox, change one value, and complete the 10-question check.'
   );
 
   return {
     mode: 'offline',
     reply: sections.join('\n\n'),
-    suggestions: [
-      `Give me a beginner analogy for ${title}`,
-      'What mistake do beginners usually make here?',
-      'Walk me through the code example line by line',
-    ],
+    suggestions:
+      lang === 'tenglish'
+        ? [
+            `${title} ni chinna story tho cheppandi`,
+            'Beginners ikkada em tappu chestaru?',
+            'Code line by line explain cheyandi',
+          ]
+        : [
+            `Give me a beginner analogy for ${title}`,
+            'What mistake do beginners usually make here?',
+            'Walk me through the code example line by line',
+          ],
   };
 }
 
@@ -138,9 +172,14 @@ export async function handleTutorQuery(body, fetchImpl = fetch) {
     return { status: 200, data: buildOfflineTutorReply(body) };
   }
 
+  const langInstruction =
+    body.language === 'tenglish'
+      ? 'Reply in friendly Tenglish (Telugu language written in English letters, e.g. "Mee code lo idi chala simple...") using simple real-life stories like explaining to a beginner.'
+      : 'Explain concepts clearly in plain everyday English with zero jargon overload.';
+
   const systemPrompt = [
     'You are the AI Engineering Quest Tutor teaching an absolute beginner.',
-    'Explain concepts clearly in plain everyday English with zero jargon overload.',
+    langInstruction,
     'Keep answers concise (under 220 words), include a short practical Python/engineering takeaway, and stay grounded in the current lesson.',
   ].join(' ');
 

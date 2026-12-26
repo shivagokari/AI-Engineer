@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Send, Bot, Sparkles, WifiOff } from 'lucide-react';
 import type { Lesson } from '../types/quest';
+import type { LanguageMode } from '../i18n/uiStrings';
+import { UI_STRINGS } from '../i18n/uiStrings';
+import { LESSON_TENGLISH } from '../i18n/lessonTranslations';
 import { askLessonTutor, checkTutorHealth, type TutorHealthStatus, type TutorResponse } from '../utils/tutorClient';
 import { RichText } from './RichText';
 
 interface Props {
   lesson: Lesson;
+  language: LanguageMode;
 }
 
-export function TutorPanel({ lesson }: Props) {
+export function TutorPanel({ lesson, language }: Props) {
+  const ui = UI_STRINGS[language];
+  const localized = language === 'tenglish' ? LESSON_TENGLISH[lesson.id] : undefined;
+  const lessonTitle = localized?.title || lesson.title;
+
   const [health, setHealth] = useState<TutorHealthStatus>({ ok: true, geminiConfigured: false, model: null });
   const [fallbackActive, setFallbackActive] = useState(false);
   const [question, setQuestion] = useState('');
@@ -24,11 +32,14 @@ export function TutorPanel({ lesson }: Props) {
     setMessages([
       {
         role: 'tutor',
-        text: `Hi! Ask me anything about Day ${lesson.day}: "${lesson.title}". I explain things simply and work with or without an API key.`,
+        text:
+          language === 'tenglish'
+            ? `Hi! Day ${lesson.day} ("${lessonTitle}") gurinchi emaina doubt unte Tenglish lo adagandi. Story tho easy ga chepthanu!`
+            : `Hi! Ask me anything about Day ${lesson.day}: "${lessonTitle}". I explain things simply and work with or without an API key.`,
         mode: health.geminiConfigured ? 'gemini' : 'offline',
       },
     ]);
-  }, [lesson.id, health.geminiConfigured]);
+  }, [lesson.id, language, lessonTitle, health.geminiConfigured]);
 
   const submitQuestion = async (qText: string) => {
     const trimmed = qText.trim();
@@ -36,7 +47,17 @@ export function TutorPanel({ lesson }: Props) {
     setQuestion('');
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setLoading(true);
-    const res: TutorResponse = await askLessonTutor(lesson, trimmed);
+    const localizedLesson: Lesson = localized
+      ? {
+          ...lesson,
+          title: localized.title,
+          beginnerAnalogy: localized.beginnerAnalogy,
+          plainEnglishExplanation: localized.plainEnglishExplanation,
+          keyTakeaways: localized.keyTakeaways,
+          commonMistake: localized.commonMistake,
+        }
+      : lesson;
+    const res: TutorResponse = await askLessonTutor(localizedLesson, trimmed, language);
     setLoading(false);
     if (res.mode !== 'gemini') {
       setFallbackActive(true);
@@ -53,11 +74,18 @@ export function TutorPanel({ lesson }: Props) {
     ]);
   };
 
-  const quickPrompts = [
-    `Explain ${lesson.title} like I am brand new`,
-    'Walk me through the Python code example',
-    'What common mistake should I avoid?',
-  ];
+  const quickPrompts =
+    language === 'tenglish'
+      ? [
+          `${lessonTitle} ni chinna story tho explain cheyandi`,
+          'Code example line by line cheppandi',
+          'Ikkada beginners em tappu chestaru?',
+        ]
+      : [
+          `Explain ${lessonTitle} like I am brand new`,
+          'Walk me through the Python code example',
+          'What common mistake should I avoid?',
+        ];
 
   const showingLiveGemini = health.geminiConfigured && !fallbackActive;
 
@@ -66,18 +94,22 @@ export function TutorPanel({ lesson }: Props) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Bot size={18} />
-          <h3 style={{ fontSize: '1.02rem' }}>AI Study Tutor</h3>
+          <h3 style={{ fontSize: '1.02rem' }}>{ui.tutorHeader}</h3>
         </div>
         <span className={`pill-tag ${showingLiveGemini ? 'pill-emerald' : 'pill-sky'}`}>
           {showingLiveGemini ? <Sparkles size={13} /> : <WifiOff size={13} />}
-          {showingLiveGemini ? 'Gemini Connected' : 'Built-in Offline Tutor'}
+          {showingLiveGemini ? ui.tutorConnected : ui.tutorOffline}
         </span>
       </div>
 
       <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 10 }}>
         {showingLiveGemini
-          ? `Server-side Gemini (${health.model}) is active. API key stays protected on the backend.`
-          : 'Using Built-in Offline Tutor mode (works without requiring a Gemini API key).'}
+          ? language === 'tenglish'
+            ? `Server Gemini (${health.model}) active ga undi. Mee question ki Tenglish lo reply vastundi.`
+            : `Server-side Gemini (${health.model}) is active. API key stays protected on the backend.`
+          : language === 'tenglish'
+            ? 'API key lekapoyina Built-in Offline Tutor Tenglish lo help chestundi.'
+            : 'Using Built-in Offline Tutor mode (works without requiring a Gemini API key).'}
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
@@ -123,7 +155,11 @@ export function TutorPanel({ lesson }: Props) {
             <RichText text={m.text} />
           </div>
         ))}
-        {loading && <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>Thinking...</div>}
+        {loading && (
+          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            {language === 'tenglish' ? 'Alochistunnanu...' : 'Thinking...'}
+          </div>
+        )}
       </div>
 
       <form
@@ -136,7 +172,7 @@ export function TutorPanel({ lesson }: Props) {
         <input
           type="text"
           aria-label="Ask the AI tutor"
-          placeholder="Ask a question about this lesson..."
+          placeholder={ui.tutorPlaceholder}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           style={{

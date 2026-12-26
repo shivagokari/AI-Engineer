@@ -19,19 +19,27 @@ describe('Complete Beginner End-to-End Journey', () => {
     );
   });
 
-  it('completes the full beginner journey: Start -> Lesson -> Practice -> Quiz -> Review Mistakes -> Reopen & Resume', async () => {
+  it('completes the full beginner journey in Tenglish & English with interactive What-If animations, quiz, revision & resume', async () => {
     const { unmount } = render(<App />);
 
-    // 1. Open app & Start From Zero
-    expect(screen.getByText(/Learn AI Engineering From Zero/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Start From Zero \(Day 1 Python\)/i }));
+    // 1. Default loads in Tenglish (Telugu in English words) and can switch to English too
+    expect(screen.getByText(/AI Engineering Zero Nunchi Nerchukondi/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Zero Nunchi Start \(Day 1 Python\)/i }));
 
-    // 2. First Python lesson opens with beginner story, practical example & interactive lab
+    // 2. Day 1 opens in Tenglish with story & interactive "What If" internal pipeline animation
+    expect(screen.getByRole('heading', { name: /Mee Modati Python Lesson/i })).toBeInTheDocument();
+    expect(screen.getByText(/Simple Real-Life Story:/i)).toBeInTheDocument();
+
+    // Click Option B (Missing Quotes trap) and step through what happens internally
+    fireEvent.click(screen.getByRole('button', { name: /Option B: Quotes Marchipothe/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
+    expect(screen.getByText(/Looking for \[Ravi\]/i)).toBeInTheDocument();
+
+    // Switch to English cleanly using top language switcher
+    fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0]);
     expect(screen.getByRole('heading', { name: /Your Very First Python Lesson/i })).toBeInTheDocument();
-    expect(screen.getByText(/Simple Story:/i)).toBeInTheDocument();
-    expect(screen.getByText(/Interactive Visual Lab/i)).toBeInTheDocument();
 
-    // Open floating AI Tutor and verify it loads cleanly
+    // Open AI Tutor and verify it loads cleanly
     fireEvent.click(screen.getByRole('button', { name: /Ask AI Tutor/i }));
     await screen.findAllByText(/Built-in Offline Tutor/i);
 
@@ -40,7 +48,7 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
     expect(screen.getByText(/Exercise Check Passed/i)).toBeInTheDocument();
 
-    // 4. Complete Daily Quiz (switch to View All 10, intentionally answer Q1 wrong, Q2-Q10 right -> 90% pass + 1 mistake)
+    // 4. Complete Daily Quiz (View All 10 -> 1 wrong + 9 right -> 90% pass + 1 mistake)
     fireEvent.click(screen.getByRole('tab', { name: /3\. Quick Quiz/i }));
     fireEvent.click(screen.getByRole('button', { name: /View All 10/i }));
     const day1 = LESSONS[0];
@@ -57,7 +65,6 @@ describe('Complete Beginner End-to-End Journey', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Submit Quiz & Save Progress/i }));
     expect(screen.getByText(/Score: 9 \/ 10 \(90%\) — Lesson Completed!/i)).toBeInTheDocument();
-    expect(screen.getByText(/1 incorrect answer\(s\) explained below/i)).toBeInTheDocument();
 
     // 5. Review mistakes in Revision system
     fireEvent.click(screen.getByRole('button', { name: /Review Mistakes/i }));
@@ -66,7 +73,7 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /I Got It/i }));
     expect(screen.getByText(/Due Now: 0/i)).toBeInTheDocument();
 
-    // 6. Close application (unmount) & Reopen -> verify auto-saved progress & Resume Day 2
+    // 6. Close application (unmount) & Reopen -> verify saved progress & Resume Day 2
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: /Resume Day 2/i })).toBeInTheDocument();

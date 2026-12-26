@@ -744,6 +744,89 @@ select {
   border-radius: 5px;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-btn.is-active {
+  background-color: var(--bg-ink);
+  color: #ffffff;
+}
+
+/* Interactive Pipeline Animation */
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pipeline-node {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #243247;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pipeline-node.is-pulse {
+  transform: translateY(-2px);
+  animation: nodePulse 1.3s ease-in-out infinite;
+}
+
+@keyframes nodePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
+}
+
+.pipeline-arrow {
+  color: #475569;
+  flex-shrink: 0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.pipeline-arrow.is-lit {
+  color: #fbbf24;
+  transform: translateX(2px);
+}
+
+@media (max-width: 760px) {
+  .pipeline-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pipeline-arrow {
+    display: none;
+  }
+}
+
 /* AI Tutor Drawer (docked cleanly from top-right with guaranteed visible input) */
 .tutor-drawer {
   position: fixed;

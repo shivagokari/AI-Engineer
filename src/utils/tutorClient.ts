@@ -53,13 +53,18 @@ export function buildLocalFallbackTutorReply(lesson: Lesson, question: string): 
   };
 }
 
-export async function askLessonTutor(lesson: Lesson, question: string): Promise<TutorResponse> {
+export async function askLessonTutor(
+  lesson: Lesson,
+  question: string,
+  language: 'tenglish' | 'english' = 'english'
+): Promise<TutorResponse> {
   try {
     const res = await fetch('/api/tutor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         question,
+        language,
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         lessonSummary: lesson.plainEnglishExplanation[0] || lesson.subtitle,
