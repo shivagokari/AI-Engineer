@@ -52,7 +52,8 @@ export function QuizEngine({
   const allAnswered = answeredCount === lesson.quiz.length;
 
   const handleSelect = (questionId: string, optionIndex: number) => {
-    if (submittedResult) return;
+    // Lock choice once selected so learner gets honest instant feedback right away
+    if (submittedResult || typeof answers[questionId] === 'number') return;
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   };
 
@@ -73,8 +74,10 @@ export function QuizEngine({
 
   const renderQuestionCard = (q: Lesson['quiz'][number], qIdx: number) => {
     const selected = answers[q.id];
-    const isRevealed = Boolean(submittedResult);
+    const isRevealed = Boolean(submittedResult) || typeof selected === 'number';
     const isCorrect = selected === q.correctIndex;
+    const selectedLetter = typeof selected === 'number' && selected >= 0 ? String.fromCharCode(65 + selected) : '-';
+    const correctLetter = String.fromCharCode(65 + q.correctIndex);
 
     return (
       <div
@@ -93,7 +96,13 @@ export function QuizEngine({
           {isRevealed && (
             <span className={`pill-tag ${isCorrect ? 'pill-emerald' : 'pill-coral'}`}>
               {isCorrect ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
-              {isCorrect ? 'Correct' : 'Incorrect'}
+              {isCorrect
+                ? language === 'tenglish'
+                  ? 'Correct!'
+                  : 'Correct'
+                : language === 'tenglish'
+                  ? 'Wrong Answer'
+                  : 'Wrong Answer'}
             </span>
           )}
         </div>
@@ -131,24 +140,31 @@ export function QuizEngine({
 
         {isRevealed && (
           <div
+            role="status"
             style={{
               marginTop: 12,
               padding: '12px 14px',
               borderRadius: 10,
-              backgroundColor: isCorrect ? 'var(--accent-emerald-soft)' : 'var(--accent-amber-soft)',
+              backgroundColor: isCorrect ? 'var(--accent-emerald-soft)' : 'var(--accent-coral-soft)',
+              borderLeft: `4px solid ${isCorrect ? 'var(--accent-emerald)' : 'var(--accent-coral)'}`,
               fontSize: '0.94rem',
+              display: 'grid',
+              gap: 4,
             }}
           >
             <strong>
               {isCorrect
                 ? language === 'tenglish'
-                  ? 'Idhi Enduku Correct Ante: '
-                  : 'Why this is right: '
+                  ? `Super! Meeru ${selectedLetter} select chesaru — Idi Correct Answer!`
+                  : `You selected ${selectedLetter} — That is Right!`
                 : language === 'tenglish'
-                  ? `Correct Answer (${String.fromCharCode(65 + q.correctIndex)}) Endukante: `
-                  : `Correct Answer (${String.fromCharCode(65 + q.correctIndex)}): `}
+                  ? `Meeru ${selectedLetter} select chesaru (Wrong Answer) — Correct Answer: ${correctLetter}`
+                  : `You selected ${selectedLetter} (Wrong Answer) — Correct Answer is ${correctLetter}`}
             </strong>
-            <RichText text={q.explanation} />
+            <div>
+              <strong>{language === 'tenglish' ? 'Ela Vachindi (Short Explanation): ' : 'Why: '}</strong>
+              <RichText text={q.explanation} />
+            </div>
           </div>
         )}
       </div>
@@ -212,8 +228,8 @@ export function QuizEngine({
                     ? 'Super! Anni questions correct ga chepparu.'
                     : 'Awesome job! You got every single question right.'
                   : language === 'tenglish'
-                    ? `${submittedResult.wrongQuestions.length} incorrect answer(s) kinda explain chesam inka Revision tab lo save ayyayi.`
-                    : `${submittedResult.wrongQuestions.length} incorrect answer(s) explained below and saved to your Revision tab.`}
+                    ? `${submittedResult.wrongQuestions.length} incorrect answer(s) Revision tab lo save ayyayi.`
+                    : `${submittedResult.wrongQuestions.length} incorrect answer(s) saved to your Revision tab.`}
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -254,7 +270,9 @@ export function QuizEngine({
 
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
               {lesson.quiz.map((q, idx) => {
-                const isAnswered = typeof answers[q.id] === 'number';
+                const picked = answers[q.id];
+                const isAnswered = typeof picked === 'number';
+                const rightChoice = isAnswered && picked === q.correctIndex;
                 return (
                   <button
                     key={q.id}
@@ -266,7 +284,11 @@ export function QuizEngine({
                       height: 28,
                       borderRadius: 6,
                       border: idx === currentIdx ? '2px solid var(--bg-ink)' : '1px solid var(--border-strong)',
-                      backgroundColor: isAnswered ? 'var(--accent-emerald-soft)' : '#ffffff',
+                      backgroundColor: !isAnswered
+                        ? '#ffffff'
+                        : rightChoice
+                          ? 'var(--accent-emerald-soft)'
+                          : 'var(--accent-coral-soft)',
                       fontWeight: 700,
                       fontSize: '0.78rem',
                       cursor: 'pointer',
@@ -300,8 +322,8 @@ export function QuizEngine({
           <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             {allAnswered
               ? language === 'tenglish'
-                ? 'Anni questions answer chesaru — ipudu submit cheyandi!'
-                : 'All questions answered! Submit to see your score and explanations.'
+                ? 'Anni questions answer chesaru — score save cheyataniki submit cheyandi!'
+                : 'All questions answered! Submit to save your score and progress.'
               : `${lesson.quiz.length - answeredCount} left to answer.`}
           </span>
           <button type="button" className="btn btn-amber" disabled={!allAnswered} onClick={handleSubmit}>

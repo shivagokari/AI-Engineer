@@ -48,19 +48,22 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
     expect(screen.getByText(/Exercise Check Passed/i)).toBeInTheDocument();
 
-    // 4. Complete Daily Quiz (View All 10 -> 1 wrong + 9 right -> 90% pass + 1 mistake)
+    // 4. Complete Daily Quiz — verify instant feedback right on selection before submitting!
     fireEvent.click(screen.getByRole('tab', { name: /3\. Quick Quiz/i }));
-    fireEvent.click(screen.getByRole('button', { name: /View All 10/i }));
     const day1 = LESSONS[0];
+    // Answer Question 1 wrong (option A = index 0; correct is B = index 1) and verify instant wrong feedback appears immediately
+    fireEvent.click(screen.getByRole('button', { name: /^A\./i }));
+    expect(screen.getByText(/You selected A \(Wrong Answer\) — Correct Answer is B/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /View All 10/i }));
     const questionCards = screen.getAllByText(/^Question \d+ of 10/).map((el) => el.closest('div')!.parentElement!);
     expect(questionCards.length).toBe(10);
 
-    for (let i = 0; i < day1.quiz.length; i += 1) {
+    for (let i = 1; i < day1.quiz.length; i += 1) {
       const q = day1.quiz[i];
-      const pickIdx = i === 0 ? (q.correctIndex + 1) % 4 : q.correctIndex;
       const card = questionCards[i];
       const optionButtons = within(card).getAllByRole('button');
-      fireEvent.click(optionButtons[pickIdx]);
+      fireEvent.click(optionButtons[q.correctIndex]);
     }
 
     fireEvent.click(screen.getByRole('button', { name: /Submit Quiz & Save Progress/i }));
