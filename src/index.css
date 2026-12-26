@@ -744,6 +744,16 @@ select {
   border-radius: 5px;
 }
 
+.btn-amber .inline-code {
+  background-color: rgba(17, 24, 39, 0.14);
+  color: #111827;
+}
+
+.btn-secondary .inline-code {
+  background-color: #ede7da;
+  color: #141b24;
+}
+
 .lang-switch {
   display: inline-flex;
   align-items: center;
@@ -863,8 +873,14 @@ select {
 
 @media (max-width: 760px) {
   .nav-links,
-  .header-actions .xp-pill {
+  .header-actions .xp-pill,
+  .header-actions .lang-switch,
+  .brand-sub {
     display: none;
+  }
+
+  .brand-btn {
+    min-width: 0;
   }
 
   .mobile-menu-btn {

@@ -122,9 +122,10 @@ export function LessonWorkspace({
             >
               {allLessons.map((item) => {
                 const itemTl = language === 'tenglish' ? LESSON_TENGLISH[item.id] : undefined;
+                const cleanTitle = (itemTl?.title || item.title).replace(/`/g, '');
                 return (
                   <option key={item.id} value={item.id}>
-                    Day {item.day}: {itemTl?.title || item.title}
+                    Day {item.day}: {cleanTitle}
                   </option>
                 );
               })}

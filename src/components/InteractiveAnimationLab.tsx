@@ -94,7 +94,7 @@ export function InteractiveAnimationLab({ kind, title, caption, language }: Prop
                   className={`btn btn-sm ${isSelected ? 'btn-amber' : 'btn-secondary'}`}
                   onClick={() => selectScenario(sc.id)}
                 >
-                  {sc.buttonLabel}
+                  <RichText text={sc.buttonLabel} />
                 </button>
               );
             })}
