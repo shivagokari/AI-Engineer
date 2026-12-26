@@ -910,7 +910,7 @@ select {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1020px) {
   .nav-links,
   .header-actions .xp-pill,
   .header-actions .lang-switch,
@@ -930,6 +930,9 @@ select {
     display: flex;
     flex-direction: column;
   }
+}
+
+@media (max-width: 760px) {
 
   .lesson-tabs {
     grid-template-columns: minmax(0, 1fr);
