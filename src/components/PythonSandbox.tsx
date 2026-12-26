@@ -59,7 +59,7 @@ export function PythonSandbox({
   const handleRun = () => {
     const run = runPythonSafely(code);
     setResult(run);
-    const check = verifyPracticeOutput(run, practice.expectedOutputContains);
+    const check = verifyPracticeOutput(run, practice.expectedOutputContains, practice.solutionCode);
     setPassed(check.passed);
     if (check.passed) {
       setDiagnosis(null);

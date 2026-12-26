@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import type { AnimationKind } from '../types/quest';
 import type { LanguageMode } from '../i18n/uiStrings';
-import { WHAT_IF_SCENARIOS } from '../i18n/whatIfSimulations';
+import { DAY_SPECIFIC_SCENARIOS, WHAT_IF_SCENARIOS } from '../i18n/whatIfSimulations';
 import { RichText } from './RichText';
 
 interface Props {
+  lessonId: string;
   kind: AnimationKind;
   title: string;
   caption: string;
@@ -16,13 +17,14 @@ interface Props {
  * Simple, zero-confusion "Right Way vs Mistake" example card:
  * Click an option -> immediately see Code -> Output -> Short Reason in one glance.
  */
-export function InteractiveAnimationLab({ kind, title, language }: Props) {
-  const scenarios = WHAT_IF_SCENARIOS[kind][language];
+export function InteractiveAnimationLab({ lessonId, kind, title, language }: Props) {
+  const scenarios =
+    DAY_SPECIFIC_SCENARIOS[lessonId]?.[language] || WHAT_IF_SCENARIOS[kind][language];
   const [scenarioId, setScenarioId] = useState(scenarios[0].id);
 
   useEffect(() => {
     setScenarioId(scenarios[0].id);
-  }, [kind, language]);
+  }, [lessonId, kind, language]);
 
   const activeScenario = scenarios.find((s) => s.id === scenarioId) || scenarios[0];
   const firstStep = activeScenario.steps[0];

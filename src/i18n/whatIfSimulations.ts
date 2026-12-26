@@ -15,6 +15,129 @@ export interface WhatIfScenario {
   steps: SimulationStep[];
 }
 
+export const DAY_SPECIFIC_SCENARIOS: Partial<Record<string, Record<LanguageMode, WhatIfScenario[]>>> = {
+  'day-01-python-zero': {
+    tenglish: [
+      {
+        id: 'd1-good',
+        buttonLabel: 'Correct Way (`name = "Ravi"` + `print`)',
+        summaryBadge: 'Works Cleanly',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'name = "Ravi"  |  print(f"Hi {name}")', status: 'neutral', narration: 'Quotes lo `"Ravi"` save chesi, `f"..."` tho print chesaru.' },
+          { boxTitle: '2. Output', boxValue: 'Hi Ravi', status: 'good', narration: 'Quotes + `f` rendu correct ga unnayi kabatti `Hi Ravi` neat ga print ayyindi!' },
+        ],
+      },
+      {
+        id: 'd1-no-quotes',
+        buttonLabel: 'Mistake 1: Quotes Marchipothe (`name = Ravi`)',
+        summaryBadge: 'NameError',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'name = Ravi', status: 'warn', narration: 'Ikkada `Ravi` chuttu quotes `"..."` pettaledu.' },
+          { boxTitle: '2. Error', boxValue: "NameError: 'Ravi' is not defined", status: 'bad', narration: 'Quotes lekapothe Python `Ravi` ane variable ekkada undi ani error istundi. Text ki `"Ravi"` pettandi!' },
+        ],
+      },
+      {
+        id: 'd1-no-f',
+        buttonLabel: 'Mistake 2: `f` Marchipothe (`print("Hi {name}")`)',
+        summaryBadge: 'Literal Braces',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'print("Hi {name}")', status: 'warn', narration: 'Quotes mundu `f` rayadam marchipoyaru!' },
+          { boxTitle: '2. Output', boxValue: 'Hi {name}', status: 'bad', narration: '`f` lekapothe `{name}` replace avvadu — brackets alage print avuthayi. `print(f"Hi {name}")` rayandi!' },
+        ],
+      },
+    ],
+    english: [
+      {
+        id: 'd1-good',
+        buttonLabel: 'Correct (`name = "Ravi"` + `print`)',
+        summaryBadge: 'Works Cleanly',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'name = "Ravi"  |  print(f"Hi {name}")', status: 'neutral', narration: 'Saves `"Ravi"` in quotes and prints using `f"..."`.' },
+          { boxTitle: '2. Output', boxValue: 'Hi Ravi', status: 'good', narration: 'Clean output! `{name}` swaps in `"Ravi"`.' },
+        ],
+      },
+      {
+        id: 'd1-no-quotes',
+        buttonLabel: 'Mistake: Missing Quotes (`name = Ravi`)',
+        summaryBadge: 'NameError',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'name = Ravi', status: 'warn', narration: 'Missing quotes around `Ravi`.' },
+          { boxTitle: '2. Output', boxValue: "NameError: 'Ravi' is not defined", status: 'bad', narration: 'Python raises `NameError` when text is missing quotes.' },
+        ],
+      },
+      {
+        id: 'd1-no-f',
+        buttonLabel: 'Mistake: Missing `f` (`print("Hi {name}")`)',
+        summaryBadge: 'Wrong Text',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'print("Hi {name}")', status: 'warn', narration: 'Forgot `f` before the opening quote.' },
+          { boxTitle: '2. Output', boxValue: 'Hi {name}', status: 'bad', narration: 'Without `f`, `{name}` prints literally instead of `Ravi`.' },
+        ],
+      },
+    ],
+  },
+  'day-02-python-flow': {
+    tenglish: [
+      {
+        id: 'd2-if',
+        buttonLabel: 'Correct `if / else` (`score = 85`)',
+        summaryBadge: 'Pass Branch',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'score = 85  |  if score >= 70: print("Pass")', status: 'neutral', narration: '`85 >= 70` True avuthundi kabatti `if` line run avuthundi.' },
+          { boxTitle: '2. Output', boxValue: 'Pass', status: 'good', narration: 'Condition match ayyi `"Pass"` print ayyindi!' },
+        ],
+      },
+      {
+        id: 'd2-loop-good',
+        buttonLabel: 'Safe Loop (`step += 1` unte)',
+        summaryBadge: 'Stops Safely',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'while step <= 3: step += 1', status: 'neutral', narration: 'Prathi round lo `step` 1 -> 2 -> 3 -> 4 peruguthundi.' },
+          { boxTitle: '2. Output', boxValue: 'Step 1, Step 2, Step 3 -> Done', status: 'good', narration: '4 avvagane `4 <= 3` False ayyi loop clean ga aaguthundi!' },
+        ],
+      },
+      {
+        id: 'd2-loop-bad',
+        buttonLabel: 'Mistake: `step += 1` Marchipothe?',
+        summaryBadge: 'Infinite Loop',
+        steps: [
+          { boxTitle: '1. Mee Code', boxValue: 'while step <= 3: (no step += 1)', status: 'warn', narration: '`step` eppudu `1` lone undipoyindi!' },
+          { boxTitle: '2. Output', boxValue: 'Infinite Loop -> Safety Stop!', status: 'bad', narration: '`step += 1` rayakapothe loop aagakunda tirugutune untundi.' },
+        ],
+      },
+    ],
+    english: [
+      {
+        id: 'd2-if',
+        buttonLabel: 'Correct `if` (`score = 85`)',
+        summaryBadge: 'Pass Branch',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'score = 85  |  if score >= 70: print("Pass")', status: 'neutral', narration: '`85 >= 70` is True, so Python enters the `if` block.' },
+          { boxTitle: '2. Output', boxValue: 'Pass', status: 'good', narration: 'Prints `"Pass"` cleanly.' },
+        ],
+      },
+      {
+        id: 'd2-loop-good',
+        buttonLabel: 'Safe Loop (`step += 1`)',
+        summaryBadge: 'Stops Cleanly',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'while step <= 3: step += 1', status: 'neutral', narration: '`step` counts 1 -> 2 -> 3 -> 4.' },
+          { boxTitle: '2. Output', boxValue: 'Step 1, Step 2, Step 3 -> Done', status: 'good', narration: 'Exits safely once `step` passes `3`.' },
+        ],
+      },
+      {
+        id: 'd2-loop-bad',
+        buttonLabel: 'Mistake: Missing `step += 1`',
+        summaryBadge: 'Infinite Loop',
+        steps: [
+          { boxTitle: '1. Code', boxValue: 'while step <= 3: (no update)', status: 'warn', narration: '`step` stays `1` forever.' },
+          { boxTitle: '2. Output', boxValue: 'Infinite Loop -> Stopped!', status: 'bad', narration: 'Always increment your counter (`step += 1`).' },
+        ],
+      },
+    ],
+  },
+};
+
 type ScenarioMap = Record<AnimationKind, Record<LanguageMode, WhatIfScenario[]>>;
 
 export const WHAT_IF_SCENARIOS: ScenarioMap = {

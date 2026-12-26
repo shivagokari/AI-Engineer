@@ -32,7 +32,7 @@ export function ProjectsView({ progress, onOpenLesson }: Props) {
   return (
     <div style={{ display: 'grid', gap: 22 }}>
       <div className="ink-card">
-        <span className="pill-tag pill-amber">Six Small Shipped Projects Beat Sixty Tutorials</span>
+        <span className="pill-tag pill-amber">Build Real Projects Step By Step</span>
         <h2 style={{ marginTop: 10, fontFamily: 'var(--font-serif)', fontSize: '1.9rem' }}>
           Area Builds &amp; Final Portfolio Capstones
         </h2>

@@ -15,8 +15,8 @@ import {
   Lock,
 } from 'lucide-react';
 import {
-  ALL_CONCEPTS,
   LESSONS,
+  ROADMAP_CONCEPTS,
   ROADMAP_PHASES,
   getLessonById,
   getNextLesson,
@@ -338,7 +338,7 @@ export function App() {
                 <div className="stat-card">
                   <div className="stat-label">{ui.statConcepts}</div>
                   <div className="stat-value">
-                    {progress.masteredConceptIds.length} / {ALL_CONCEPTS.length}
+                    {progress.masteredConceptIds.filter((id) => !id.startsWith('fnd-')).length} / {ROADMAP_CONCEPTS.length}
                   </div>
                 </div>
                 <div className="stat-card">
@@ -371,6 +371,41 @@ export function App() {
                     const firstTarget = phaseLessons[0]?.id || LESSONS[0].id;
                     const unlocked = isLessonUnlocked(firstTarget, progress, LESSONS);
                     const isCurrent = phaseLessons.some((l) => l.id === resumeLessonId);
+                    const friendlyStepLabels = [
+                      'Step 1: Python & Basics (Start Here)',
+                      'Step 2: How AI Models Work & Prompting',
+                      'Step 3: Search Your Own Documents (RAG)',
+                      'Step 4: Build AI Agents That Use Tools',
+                      'Step 5: Check & Measure AI Quality',
+                      'Step 6: Put Your App Online Safely',
+                      'Step 7: Make AI Fast & Affordable',
+                      'Step 8: Protect AI From Attacks (Security)',
+                      'Final Step: Build Your Portfolio',
+                    ];
+                    const friendlySummaries =
+                      language === 'tenglish'
+                        ? [
+                            'Zero nunchi Python, data save cheyadam, inka modati AI call.',
+                            'ChatGPT/Gemini laanti AI models ela pani chestayo inka manchi prompts ela rayalo.',
+                            'Mee own PDFs/notes nunchi AI correct answers icchela cheyadam.',
+                            'AI kevalam matladadam kaadu — tools vaadi panulu chese Agent cheyadam.',
+                            'Mee AI abaddalu cheppakunda exact ga test cheyadam.',
+                            'Mee app ni internet lo upload chesi andariki access ivvadam.',
+                            'Chala mandi users vachina speed ga inka takkuva kharchu tho nadapadam.',
+                            'Hackers & wrong inputs nunchi mee AI app ni protect cheyadam.',
+                            'Mee own working AI projects ready chesi showcase cheyadam.',
+                          ]
+                        : [
+                            'Python from zero, saving data, and your very first AI call.',
+                            'Understand how AI models work and write better prompts.',
+                            'Make AI answer accurately from your own PDFs and notes.',
+                            'Build AI Agents that use tools step by step.',
+                            'Test and measure whether your AI answers accurately.',
+                            'Publish your AI app online and keep it running smoothly.',
+                            'Keep your app fast and affordable with real users.',
+                            'Protect your AI app and user data from attacks.',
+                            'Finish 1–2 real projects you can share with anyone.',
+                          ];
 
                     return (
                       <button
@@ -396,13 +431,15 @@ export function App() {
                               flexShrink: 0,
                             }}
                           >
-                            {isDone ? '✓' : unlocked ? idx : <Lock size={14} />}
+                            {isDone ? '✓' : unlocked ? idx + 1 : <Lock size={14} />}
                           </span>
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>
-                              {phase.label}: {phase.title}
+                              {friendlyStepLabels[idx] || `${phase.label}: ${phase.title}`}
                             </div>
-                            <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>{phase.summary}</div>
+                            <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                              {friendlySummaries[idx] || phase.summary}
+                            </div>
                           </div>
                         </div>
                         <span className={`pill-tag ${isDone ? 'pill-emerald' : unlocked && isCurrent ? 'pill-amber' : ''}`} style={{ flexShrink: 0 }}>

@@ -1088,6 +1088,24 @@ export function diagnosePythonMistake(
     };
   }
 
+  if (
+    result.ok &&
+    (result.stdout.includes('{') || result.stdout.includes('}')) &&
+    solutionCode?.includes('f"')
+  ) {
+    return {
+      headline: te
+        ? 'Mistake: Quotes mundu `f` marchipoyaru!'
+        : 'Mistake: You forgot the `f` before the quotes!',
+      where: te
+        ? `Mee output lo { } brackets alage print ayyayi: "${result.stdout.trim()}".`
+        : `Your output printed literal { } brackets: "${result.stdout.trim()}".`,
+      howToFix: te
+        ? 'print("...") lo opening quote mundu `f` pettandi — ila: print(f"Hi {learner_name}...").'
+        : 'Put an `f` right before the opening quote: print(f"Hi {learner_name}...").',
+    };
+  }
+
   const lowerOut = result.stdout.toLowerCase();
   const missing = expectedSnippets.filter((s) => !lowerOut.includes(s.toLowerCase()));
   return {
@@ -1096,17 +1114,21 @@ export function diagnosePythonMistake(
       ? `${diffLine ? `Box 1 tho compare chesthe Line ${diffLine} daggara difference undi. ` : ''}Output lo (${missing.join(', ')}) miss ayyindi.`
       : `${diffLine ? `Line ${diffLine} differs from Box 1. ` : ''}Missing in output: ${missing.join(', ')}.`,
     howToFix: te
-      ? `Box 1 lo unna exact code ni Box 2 lo type cheyandi — appudu Box 3 lo exact output print avuthundi!`
-      : `Type the exact code shown in Box 1 into Box 2 so Box 3 matches the Expected Output!`,
+      ? `Box 1 lo unna code pattern ni Box 2 lo type cheyandi — appudu Box 3 lo expected output print avuthundi!`
+      : `Follow the exact code pattern in Box 1 so Box 3 prints the expected output!`,
   };
 }
 
 export function verifyPracticeOutput(
   result: PythonRunResult,
-  expectedOutputContains: string[]
+  expectedOutputContains: string[],
+  solutionCode?: string
 ): { passed: boolean; missing: string[] } {
   if (!result.ok) {
     return { passed: false, missing: expectedOutputContains };
+  }
+  if ((result.stdout.includes('{') || result.stdout.includes('}')) && solutionCode?.includes('f"')) {
+    return { passed: false, missing: ['formatted variable value (missing f before quote)'] };
   }
   const lowerOut = result.stdout.toLowerCase();
   const missing = expectedOutputContains.filter(

@@ -43,5 +43,10 @@ while True:
     const diag = diagnosePythonMistake('print(ravi)', errRun, ['ravi'], 'tenglish');
     expect(diag.headline).toContain('ravi');
     expect(diag.howToFix).toContain('quotes');
+
+    const missingF = runPythonSafely('learner_name = "Ravi"\nprint("Hi {learner_name}, goal: 1 AI Engineer")');
+    expect(verifyPracticeOutput(missingF, ['AI Engineer', 'goal:'], 'print(f"Hi {learner_name}")').passed).toBe(false);
+    const fDiag = diagnosePythonMistake('print("Hi {learner_name}")', missingF, ['AI Engineer'], 'tenglish', 'print(f"Hi {learner_name}")');
+    expect(fDiag.headline).toContain('`f`');
   });
 });

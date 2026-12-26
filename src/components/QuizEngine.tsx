@@ -12,6 +12,7 @@ import type { Lesson, QuizAttempt } from '../types/quest';
 import type { LanguageMode } from '../i18n/uiStrings';
 import { UI_STRINGS } from '../i18n/uiStrings';
 import { PASS_PERCENTAGE, calculateQuizResult, type QuizCalculationResult } from '../utils/progressStore';
+import { LESSON_TENGLISH } from '../i18n/lessonTranslations';
 import { RichText } from './RichText';
 
 interface Props {
@@ -71,8 +72,14 @@ export function QuizEngine({
   };
 
   const currentQuestion = lesson.quiz[currentIdx] || lesson.quiz[0];
+  const quizTl = language === 'tenglish' ? LESSON_TENGLISH[lesson.id]?.quizTranslations : undefined;
 
   const renderQuestionCard = (q: Lesson['quiz'][number], qIdx: number) => {
+    const tq = quizTl?.[qIdx];
+    const promptText = tq?.prompt || q.prompt;
+    const optionList = tq?.options || q.options;
+    const explanationText = tq?.explanation || q.explanation;
+
     const selected = answers[q.id];
     const isRevealed = Boolean(submittedResult) || typeof selected === 'number';
     const isCorrect = selected === q.correctIndex;
@@ -108,11 +115,11 @@ export function QuizEngine({
         </div>
 
         <p style={{ fontWeight: 600, fontSize: '1.05rem', marginBottom: 14 }}>
-          <RichText text={q.prompt} />
+          <RichText text={promptText} />
         </p>
 
         <div style={{ display: 'grid', gap: 8 }}>
-          {q.options.map((opt, optIdx) => {
+          {optionList.map((opt, optIdx) => {
             let cls = 'quiz-option';
             if (isRevealed) {
               if (optIdx === q.correctIndex) cls += ' is-correct';
@@ -163,7 +170,7 @@ export function QuizEngine({
             </strong>
             <div>
               <strong>{language === 'tenglish' ? 'Ela Vachindi (Short Explanation): ' : 'Why: '}</strong>
-              <RichText text={q.explanation} />
+              <RichText text={explanationText} />
             </div>
           </div>
         )}

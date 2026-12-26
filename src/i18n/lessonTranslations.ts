@@ -1,3 +1,9 @@
+export interface QuizQuestionTenglish {
+  prompt: string;
+  options: string[];
+  explanation: string;
+}
+
 export interface LessonTenglishContent {
   phaseBadge: string;
   title: string;
@@ -13,27 +19,28 @@ export interface LessonTenglishContent {
   practiceHint: string;
   animationTitle: string;
   animationCaption: string;
+  quizTranslations?: QuizQuestionTenglish[];
 }
 
 export const LESSON_TENGLISH: Record<string, LessonTenglishContent> = {
   'day-01-python-zero': {
     phaseBadge: 'Step 1 · Basics',
     title: 'Mee Modati Python Lesson (Variables & Print)',
-    subtitle: 'Epudu coding cheyyaleda? Parledu! 10 nimishallo names save cheyadam inka print cheyadam nerchukundam.',
+    subtitle: 'Epudu coding cheyyaleda? Parledu! 10 nimishallo values save cheyadam inka screen meeda print cheyadam nerchukundam.',
     beginnerAnalogy:
-      'Phone lo contact save chesinatte: peru `"Alex"` ni `my_name` ane label lo save chestam (`my_name = "Alex"`). Tarvata `print(my_name)` ante screen meeda `"Alex"` kanipistundi — anthe simple!',
+      'Phone lo contact save chesinatte: `"Alex"` ni `my_name` lo save cheste (`my_name = "Alex"`), prathi sari peru type cheyyakunda `my_name` vaadukovachu — AI prompts lo user peru pettataniki kuda ide vaadataru!',
     plainEnglishExplanation: [
-      '**Variable** ante oka peru petti value save cheyyadam. Example: `my_name = "Alex"`.',
-      'Words ki quotes (`"Alex"`) pettali. Numbers ki quotes avasaram ledu (`age = 20`, `price = 0.5`). Yes/No ki `True` leda `False` rastam.',
-      'Screen meeda chupinchataniki `print(...)` vadatam. Words + saved values kalapadaniki `print(f"Hi {my_name}!")` ani rastam.',
+      '**Variable** ante oka value ni peru petti save cheyyadam (`my_name = "Alex"`). Clean names ki `snake_case` (chinna letters madhya `_`, spaces/hyphens vaddu, number tho start cheyyoddu) vadatam. `=` saves the right value into the left name.',
+      'Python lo 4 simple types unnayi (edi ye type oo `type(42)` tho chudachu): **Text / String (`str`)** single `\'...\'` or double `"..."` quotes lo; **Whole number (`int`)** `42`; **Decimal (`float`)** `0.7`; **Yes/No (`bool`)** capital `True` or `False` (quotes pettoddhu!).',
+      'Screen meeda chupinchataniki `print(...)` vadatam. Quotes mundu `f` pedithe (**f-string**), `{my_name}` leda `{2 + 3}` place lo answer automatic ga vastundi. `#` tho start ayye lines manakosam notes (**comments**) — Python avi ignore chestundi.',
     ],
     keyTakeaways: [
-      'Words ki quotes pettandi (`"hello"`). Numbers ki quotes vaddu (`5`, `2.5`).',
-      '`=` ante right side value ni left side peru lo save cheyyadam.',
-      '`print(f"Hi {name}")` lo `{name}` place lo saved value print avuthundi.',
+      '4 types: `str` ("hello"), `int` (42), `float` (0.7), `bool` (True / False — capital, quotes vaddu). `type(...)` tho check cheyachu.',
+      'Clean `snake_case` peru (`my_name`), `#` notes/comments, inka `f"Hi {my_name}!"` f-string vadandi.',
+      'Words ki quotes marchipothe (`print(pizza)`), Python `NameError` chupistundi!',
     ],
     commonMistake:
-      'Words ki quotes marchipovadam! `city = Mumbai` ani quotes lekunda raste error vastundi — `"Mumbai"` ani quotes pettali.',
+      'Words ki quotes marchipovadam (`print(pizza)` -> `NameError`), leda `print("Hi {my_name}")` lo `f` marchipovadam (appudu `{my_name}` brackets alage print avuthayi).',
     codeExampleTitle: 'Simple Example (5 Lines)',
     codeExampleWalkthrough: [
       'Line 1: `my_name` lo `"Alex"` save chestundi.',
@@ -43,41 +50,165 @@ export const LESSON_TENGLISH: Record<string, LessonTenglishContent> = {
     ],
     practiceTitle: 'Mee Peru Tho Python Greeting Print Cheyyandi',
     practicePrompt:
-      'Line 1 lo mee peru type cheyandi, tarvata `print(...)` lo `"AI Engineer"` inka `"goal:"` vachela rayandi.',
-    practiceHint: 'Quotes `"..."` unchandi; `print(f"Hi {learner_name}, goal: {daily_goal} AI Engineer lesson today!")` laaga rayandi.',
+      'Box 1 lo code chusi Box 2 lo type cheyandi — `"Alex"` badulu mee peru kuda rayachu!',
+    practiceHint: 'Quotes `"..."` inka `print(f"...")` lo `f` unchandi.',
     animationTitle: 'Right Way vs Mistake Example',
     animationCaption: 'Option click chesi code inka output chudandi.',
+    quizTranslations: [
+      {
+        prompt: '`my_name = "Alex"` lo `=` symbol em chestundi?',
+        options: [
+          'Rendu values equal aa ani check chestundi',
+          '`"Alex"` ni `my_name` ane variable lo save chestundi',
+          '`my_name` ni delete chestundi',
+          'Email pampistundi',
+        ],
+        explanation: 'Single `=` right side unna value ni left side variable lo save chestundi.',
+      },
+      {
+        prompt: 'Python lo text (`str`) save cheyataniki correct line edi?',
+        options: ['topic = AI', 'topic = "AI"', 'topic == AI', 'text topic = AI'],
+        explanation: 'Text/words ki eppudu quotes (`"AI"` leda `\'AI\'`) pettali.',
+      },
+      {
+        prompt: 'Decimal point unna number `0.7` ye data type?',
+        options: ['Whole number (`int`)', 'Yes/No switch (`bool`)', 'Decimal number (`float`)', 'Text (`str`)'],
+        explanation: 'Decimal numbers (`0.7`) ni `float` antaru; whole numbers (`7`) ni `int` antaru.',
+      },
+      {
+        prompt: '`print(f"Stars: {2 + 3}")` run chesthe screen meeda em print avuthundi?',
+        options: ['Stars: {2 + 3}', 'Stars: 5', 'f"Stars: 5"', 'Error'],
+        explanation: 'Quotes mundu `f` (f-string) undi kabatti `{2 + 3}` solve ayyi `Stars: 5` print avuthundi.',
+      },
+      {
+        prompt: 'Python (`snake_case`) prakaram cleanest variable peru edi?',
+        options: ['1st_name', 'my-name', 'my_name', 'my name'],
+        explanation: 'Small letters madhya underscore (`my_name`) best. Spaces, hyphens, or number start vaddu.',
+      },
+      {
+        prompt: 'Yes / No (`bool`) values Python lo ela rastaru?',
+        options: ['"true" and "false"', 'yes and no', 'True and False', '1 and 2'],
+        explanation: 'Capital `True` inka `False` (quotes lekunda!) vaadali.',
+      },
+      {
+        prompt: '`pizza` save cheyyakunda `print(pizza)` run chesthe em avuthundi?',
+        options: [
+          'pizza ani print avuthundi',
+          'NameError vastundi — endukante `pizza` mundu save cheyyaledu',
+          'Food order avuthundi',
+          '0 print avuthundi',
+        ],
+        explanation: 'Quotes lekapothe Python variable vethukuthundi — dorakakapothe `NameError` vastundi.',
+      },
+      {
+        prompt: 'AI Engineers `f"..."` (f-strings) ekkuva enduku vadataru?',
+        options: [
+          'Wi-Fi fast avvataniki',
+          'User question ni AI prompt template lo easy ga insert cheyataniki',
+          'Passwords hide cheyataniki',
+          'Photos draw cheyataniki',
+        ],
+        explanation: 'Instructions inka user input ni oka prompt lo kalapadaniki `f"..."` chala easy.',
+      },
+      {
+        prompt: '`type(42)` run chesthe em cheptundi?',
+        options: ["Adi text ('str')", "Adi decimal ('float')", "Adi whole number ('int')", "Adi switch ('bool')"],
+        explanation: '`42` lo decimal ledu kabatti Python danni integer (`int`) antundi.',
+      },
+      {
+        prompt: 'Line start lo `# note for me` pedithe em avuthundi?',
+        options: [
+          '`# note for me` print avuthundi',
+          'Idi manakosam comment — Python run chesinappudu danni ignore chestundi',
+          'Code crash avuthundi',
+          'File delete avuthundi',
+        ],
+        explanation: '`#` tho start ayye lines human notes (comments) — Python vatini skip chestundi.',
+      },
+    ],
   },
   'day-02-python-flow': {
     phaseBadge: 'Step 2 · Decisions & Loops',
     title: 'Decisions Teesukovadam & Repeat Cheyyadam (if / for / while)',
     subtitle: 'Computer ki "Idi jarigithe adi cheyi" (`if/else`) inka "Malli malli cheyi" (`for/while`) nerpinchandi.',
     beginnerAnalogy:
-      '`if / else` ante intlo nunchi bayataki velle mundu varsham check chesinatte: "IF varsham padutunte, umbrella teesuko; ELSE sunglasses pettuko!" `for` loop ante line lo unna friends andariki okkokkariki chocolate ivvadam.',
+      '`if / else` ante intlo nunchi bayataki velle mundu varsham check chesinatte: "IF varsham padutunte umbrella teesuko; ELSE sunglasses pettuko!" `for` loop ante prathi item meeda okkokkati check cheyyadam.',
     plainEnglishExplanation: [
-      'Python lo **indentation** (4 spaces right ki jarapadam) ante aa lines `if` leda loop lopalavi ani cheppadaniki. Heading kinda sub-points laaga anukondi.',
-      '`if`, `elif` ("lekapothe idi check cheyi"), `else` vadithe different situations ki different paths teesukovachu — chinna question ki fast AI, pedda question ki smart AI laaga!',
-      '`for` loop list lo prathi item meeda tiruguthundi. `while` loop oka safety limit (`max_steps`) daate varaku repeat chestundi — AI Agents exact ga ilage pani chestayi.',
+      'Python lo `if`, `elif`, `else`, `for`, `while` lines chivara colon `:` petti, kinda lines ni **4 spaces** right ki jarapali (**indentation**). Equal aa ani check cheyataniki `==`, greater/equal ki `>=`, rendu True kavali ante `and` vadatam.',
+      '`for` loop okko item meeda tiruguthundi: `range(4)` iste `0, 1, 2, 3` (4 sarlu) vastundi, leda bracketed words list `["llm", "rag", "eval"]` meeda tiruguthundi (`len("RAG")` count cheptundi).',
+      '`while` loop oka condition True unnantha sepu repeat chestundi. Loop lopala `step += 1` (ante `step` ki +1 add cheyi) petti `max_steps` limit pettali — lekapothe AI loop aagakunda tirugutune untundi!',
     ],
     keyTakeaways: [
-      '`if`, `elif`, `else`, `for`, `while` lines chivara `:` petti, kinda lines ni 4 spaces right ki jarapali.',
-      '"Rendu equal aa?" ani check cheyadaniki double `==` vadandi (single `=` save cheyadaniki matrame).',
-      '`while` loop ki eppudu stop limit (`step <= max_steps`) pettandi, lekapothe aagakunda tirugutune untundi!',
+      '`if`, `elif`, `else`, `for`, `while` chivara `:` petti kinda 4 spaces indent cheyandi.',
+      '`==` equal check (`and` ante rendu True); `range(4)` ante `0, 1, 2, 3`.',
+      '`step += 1` ante +1 penchadam — `while` loop safe ga aagataniki idi compulsory!',
     ],
     commonMistake:
-      '`if score >= 70:` chivara colon `:` marchipovadam leda kinda line ni space ivvakunda rayadam.',
+      '`if score >= 70:` chivara colon `:` marchipovadam, leda `while` loop lo `step += 1` rayakunda infinite loop cheyyadam.',
     codeExampleTitle: 'Question Size Batti Fast AI / Smart AI Selection',
     codeExampleWalkthrough: [
       'Line 1: 3 sample questions list chestundi.',
       'Line 3: `for` loop okko question ni `q` loki teesukuntundi.',
-      'Lines 4–9: Length check chesi empty skip chestundi, short unte Fast AI, pedda unte Smart AI ki pampistundi.',
+      'Lines 4–9: Length (`len(q)`) check chesi route chestundi.',
     ],
     practiceTitle: '3 Safe Steps Loop Run Cheyandi',
     practicePrompt:
-      'Loop lopala `step += 0` ni `step += 1` ga marchi type cheyandi — appudu loop 1 nunchi 3 varaku count chesi safe ga aaguthundi!',
-    practiceHint: '`step += 1` prathi round lo `step` ni +1 penchuthundi kabatti loop safe ga aaguthundi.',
-    animationTitle: 'If Branch & Loop Lopala Em Jaruguthundo Chudandi',
-    animationCaption: 'Correct loop vs Infinite Loop trap click cheste computer lopala em avuthundo chudandi!',
+      'Loop lopala `step += 1` type chesi 1 nunchi 3 varaku safe ga run cheyandi!',
+    practiceHint: '`step += 1` adds 1 to `step` each round so it stops cleanly.',
+    animationTitle: 'If & Loop Right vs Mistake Example',
+    animationCaption: 'Option click chesi code inka output chudandi.',
+    quizTranslations: [
+      {
+        prompt: '`if` block lo ye lines unnayo Python ki ela telustundi?',
+        options: ['`{ }` pedithe', '`;` pedithe', '`:` tarvata kinda lines ni 4 spaces right ki jaripithe (indentation)', '`end if` raste'],
+        explanation: 'Python lo colon `:` inka 4 spaces indentation tho block groups chestaru.',
+      },
+      {
+        prompt: '"score 70 or ekkuva unda?" ani Python lo ela check chestaru?',
+        options: ['score => 70', 'score >= 70', 'score == 70', 'score = 70'],
+        explanation: '`>=` ante greater than or equal to.',
+      },
+      {
+        prompt: '`for i in range(4):` enni sarlu run avuthundi?',
+        options: ['3 sarlu', '4 sarlu (0, 1, 2, 3)', '5 sarlu', 'Aagakunda'],
+        explanation: '`range(4)` lo 4 numbers untayi: `0, 1, 2, 3`.',
+      },
+      {
+        prompt: '`while step <= 3:` lopala `step += 1` marchipothe em avuthundi?',
+        options: ['Python automatic ga +1 chestundi', '1 sari run ayyi aaguthundi', '`step` 1 lone undi infinite loop avuthundi!', '`else` ki jump avuthundi'],
+        explanation: '`step` peragakapothe `step <= 3` eppudu True ga ne untundi.',
+      },
+      {
+        prompt: '`elif` eppudu run avuthundi?',
+        options: ['Eppudu run avuthundi', 'Paina `if` False ayyi `elif` True aithe ne', 'Loops tarvata', 'Errors appudu'],
+        explanation: '`elif` ante "paina `if` fail aithe, idi check cheyi".',
+      },
+      {
+        prompt: 'Rendu checks (`has_key` AND `is_active`) True kavali ante ye word vadali?',
+        options: ['or', 'and', 'not', '!='],
+        explanation: '`and` vadithe rendu sides True aithe ne True vastundi.',
+      },
+      {
+        prompt: '`len("RAG")` entha value istundi?',
+        options: ['2', '3', '4', 'Error'],
+        explanation: '`"RAG"` lo 3 letters unnayi kabatti `len("RAG")` = `3`.',
+      },
+      {
+        prompt: 'AI Agents lo `max_steps` limit enduku pettali?',
+        options: ['Text bold cheyataniki', 'Agent confuse ayyi paid APIs ni aagakunda call cheyyakunda aapataniki', 'Files delete cheyataniki', 'Fonts fast cheyataniki'],
+        explanation: 'Step limit pettadam valla money & server rendu safe ga untayi.',
+      },
+      {
+        prompt: '`for word in ["llm", "rag", "eval"]:` lo 2nd round lo `word` value enti?',
+        options: ['"llm"', '"rag"', '"eval"', '1'],
+        explanation: 'List lo items order prakaram vastayi: 1st `"llm"`, 2nd `"rag"`, 3rd `"eval"`.',
+      },
+      {
+        prompt: '`role` value `"system"` ki equal aa ani check chese correct line edi?',
+        options: ['if role = "system":', 'if role == "system":', 'if role === "system":', 'if role is "system"'],
+        explanation: 'Equal check ki double `==` vadali.',
+      },
+    ],
   },
   'day-03-python-data-functions': {
     phaseBadge: 'Step 3 · Lists, Dicts & Functions',

@@ -108,7 +108,7 @@ select {
 .top-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 60;
   background-color: rgba(250, 247, 242, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
@@ -167,13 +167,13 @@ select {
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
+  gap: 6px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.91rem;
+  font-size: 0.87rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -973,7 +973,7 @@ select {
   }
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 960px) {
   .nav-links,
   .header-actions .xp-pill,
   .header-actions .lang-switch,

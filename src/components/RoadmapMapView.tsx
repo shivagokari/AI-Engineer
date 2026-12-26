@@ -371,7 +371,9 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                       Day {lesson.day} · {tl?.phaseBadge || lesson.phaseBadge}
                     </div>
-                    <div style={{ fontWeight: 600, fontSize: '0.93rem' }}>{tl?.title || lesson.title}</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.93rem' }}>
+                      {(tl?.title || lesson.title).replace(/`/g, '')}
+                    </div>
                   </div>
                   <span className={`pill-tag ${done ? 'pill-emerald' : unlocked ? 'pill-sky' : ''}`}>
                     {done ? `Done (${attempt?.percentage ?? 100}%)` : unlocked ? (language === 'tenglish' ? 'Open Cheyi' : 'Open') : '🔒 Locked'}

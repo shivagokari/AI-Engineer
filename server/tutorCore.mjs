@@ -72,11 +72,17 @@ function buildOfflineTutorReply(payload) {
       : `**Built-in Tutor (${title})**`
   );
 
-  if (lower.includes('example') || lower.includes('code') || lower.includes('how') || lower.includes('ela') || lower.includes('work')) {
+  if (lower.includes('why') || lower.includes('enduku') || lower.includes('use') || lower.includes('purpose')) {
+    sections.push(
+      lang === 'tenglish'
+        ? `**Idhi Enduku Vadali?**\n${analogy || summary}\n\nOkasari save cheskunte (example: \`name = "Ravi"\`), 100 chotla malli malli type cheyyakunda okate peru tho reuse cheyachu. ChatGPT/Gemini apps lo kuda user peru, chat history, inka prompt rules ila variables lo ne save chestaru!`
+        : `**Why We Use This:**\n${analogy || summary}\n\nInstead of retyping values 100 times, saving it once lets you update and reuse it everywhere cleanly—including inside AI prompts!`
+    );
+  } else if (lower.includes('example') || lower.includes('code') || lower.includes('how') || lower.includes('ela') || lower.includes('work')) {
     if (analogy) {
       sections.push(
         lang === 'tenglish'
-          ? `**Simple Story:** ${analogy}`
+          ? `**Simple Example:** ${analogy}`
           : `**Plain-English Intuition:** ${analogy}`
       );
     }
@@ -99,7 +105,7 @@ function buildOfflineTutorReply(payload) {
     if (analogy) {
       sections.push(
         lang === 'tenglish'
-          ? `**Gurthu Pettukovalsina Story:** ${analogy}`
+          ? `**Gurthu Pettukovalsina Example:** ${analogy}`
           : `**Remember the Rule of Thumb:** ${analogy}`
       );
     }
@@ -111,7 +117,7 @@ function buildOfflineTutorReply(payload) {
     }
     if (analogy) {
       sections.push(
-        lang === 'tenglish' ? `**Everyday Story:** ${analogy}` : `**Everyday Analogy:** ${analogy}`
+        lang === 'tenglish' ? `**Simple Example:** ${analogy}` : `**Everyday Example:** ${analogy}`
       );
     }
   }
@@ -128,8 +134,8 @@ function buildOfflineTutorReply(payload) {
 
   sections.push(
     lang === 'tenglish'
-      ? '**Next Step Try Cheyandi:** Sandbox lo oka chinna value marchi code run cheyandi, tarvata 10-question quiz try cheyandi!'
-      : '**Try This Step:** Run the practice snippet in the Python sandbox, change one value, and complete the 10-question check.'
+      ? '**Next Step:** `2. 3-Box Practice` lo Box 1 code ni Box 2 lo type chesi Run cheyandi, tarvata 10-question Quiz try cheyandi!'
+      : '**Try This Step:** Open `2. 3-Box Practice`, type the code from Box 1 into Box 2, and try the 10-question quiz!'
   );
 
   return {

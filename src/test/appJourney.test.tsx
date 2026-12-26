@@ -32,9 +32,9 @@ describe('Complete Beginner End-to-End Journey', () => {
     expect(screen.getByText(/Simple Example:/i)).toBeInTheDocument();
     expect(screen.getByText(/Day 2 Unlock Cheyyataniki Day 1 Quiz/i)).toBeInTheDocument();
 
-    // Click Mistake option in Right vs Mistake comparison
-    fireEvent.click(screen.getByRole('button', { name: /Mistake: Quotes Lekapothe/i }));
-    expect(screen.getByText(/NameError: 'Ravi' not defined/i)).toBeInTheDocument();
+    // Click Mistake option in Day 1 Right vs Mistake comparison
+    fireEvent.click(screen.getByRole('button', { name: /Mistake 1: Quotes Marchipothe/i }));
+    expect(screen.getByText(/NameError: 'Ravi' is not defined/i)).toBeInTheDocument();
 
     // Switch to English cleanly using top language switcher
     fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0]);

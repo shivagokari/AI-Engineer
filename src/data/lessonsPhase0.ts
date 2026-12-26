@@ -12,19 +12,19 @@ export const PHASE_0_LESSONS: Lesson[] = [
     estimatedMinutes: 15,
     conceptIds: ['fnd-01'],
     beginnerAnalogy:
-      'Imagine you have empty kitchen jars. You put a label on a jar — say `name` — and drop `"Alex"` inside. Whenever you ask for `name`, the computer opens that jar and hands you `"Alex"`.',
+      'Saving a value in Python is just like saving a contact on your phone: you save `"Alex"` under the name `my_name` (`my_name = "Alex"`), so you can reuse `my_name` anywhere instead of retyping it—just like plugging your name into an AI prompt template.',
     plainEnglishExplanation: [
-      'A **variable** is just a nickname for something you want the computer to remember. You make one using `=`, like `my_name = "Alex"`.',
-      'Words go inside quotes (`"Alex"`). Numbers do NOT need quotes (`age = 20` or `price = 0.5`). True/False switches are written `True` or `False`.',
-      'To show something on screen, type `print(...)`. To mix words and variables together cleanly, put the letter `f` before the quotes: `print(f"Hi {my_name}!")`.',
+      'A **variable** stores a value under a clear `snake_case` name (lowercase words joined with `_`, like `my_name`, never starting with a digit or using spaces/hyphens). `=` saves the value on the right into the name on the left.',
+      'Python has 4 basic types (you can check any value with `type(42)`): **Strings (`str`)** for text inside single `\'...\'` or double `"..."` quotes, **Integers (`int`)** for whole numbers (`42`), **Floats (`float`)** for decimals (`0.7`), and **Booleans (`bool`)** for capital `True` or `False` (NO quotes!).',
+      'Use `print(...)` to show output. Put `f` right before quotes (`f"Stars: {2 + 3}"`, called an **f-string**) to plug variables or math inside `{}` right into text. Lines starting with `#` are human **comments** that Python ignores.',
     ],
     keyTakeaways: [
-      'Text needs quotes: `"hello"`. Numbers do not: `5` or `2.5`.',
-      '`=` means "save this value inside this nickname".',
-      '`print(f"Hello {name}")` puts your saved value right inside a sentence.',
+      '4 types: `str` ("hello"), `int` (42), `float` (0.7), `bool` (True / False — capital, no quotes). Check with `type(...)`.',
+      'Use clean `snake_case` names (`my_name`), `#` for human notes, and `f"Hi {my_name}!"` to mix text with saved values.',
+      'Forgetting quotes around text (`print(pizza)` without defining `pizza`) causes a `NameError`!',
     ],
     commonMistake:
-      'Forgetting quotes around words! If you write `city = Mumbai` without quotes, Python thinks `Mumbai` is another jar name and gets confused.',
+      'Forgetting quotes around text (`print(pizza)` without defining `pizza` first causes `NameError`), OR forgetting `f` before `"Hi {my_name}"` so `{my_name}` prints literally.',
     codeExampleTitle: 'Watch Python Remember & Speak (5 Tiny Lines)',
     codeExample: `my_name = "Alex"
 lessons_today = 1
@@ -171,14 +171,14 @@ print(f"Hi {learner_name}, goal: {daily_goal} AI Engineer lesson today!")`,
     beginnerAnalogy:
       '`if / else` is just checking the weather before leaving home: "IF it is raining, grab an umbrella; ELSE wear sunglasses." A `for` loop is handing out snacks to every friend in a line one by one.',
     plainEnglishExplanation: [
-      'In Python, **indentation** (4 spaces pushed right) tells the computer which lines belong inside an `if` or a loop. Think of it like bullet points under a heading.',
-      'Use `if`, `elif` ("else if"), and `else` to react differently to different situations — like sending short questions to a fast AI model and big questions to a smart AI model.',
-      'Use a `for` loop to walk through a list item-by-item, and a `while` loop to keep repeating until a safety stop limit is reached (just like an AI Agent!).',
+      'Python uses a colon `:` at the end of `if`, `elif` ("else if"), `else`, `for`, and `while`, followed by **4 spaces of indentation** to group lines inside. Use `==` to test equality (`>=` for greater/equal, `and`/`or` to combine checks).',
+      'A `for` loop walks through items one by one—either `range(4)` (`0, 1, 2, 3`) or a simple bracketed list of words like `["llm", "rag", "eval"]` (`len("RAG")` counts characters or items).',
+      'A `while` loop repeats while a condition is `True`. Always update the counter inside (`step += 1` adds 1 to `step` each round) with a `max_steps` stop limit—otherwise an AI agent loop runs forever!',
     ],
     keyTakeaways: [
-      'Always end `if`, `elif`, `else`, `for`, and `while` lines with a colon `:`, then indent the next lines.',
-      'Use `==` (two equals signs) to ask "are these equal?" — single `=` is only for saving variables.',
-      'Always give a `while` loop a way to stop (like `step <= 3`) so it does not run forever.',
+      'End `if`/`elif`/`else`/`for`/`while` with `:`, and indent lines underneath by 4 spaces.',
+      'Use `==` to check equality (`and` needs both True); `range(4)` gives `0, 1, 2, 3`.',
+      '`step += 1` adds 1 to `step`—always include it in `while` loops so the loop stops safely.',
     ],
     commonMistake:
       'Forgetting the colon `:` at the end of `if score >= 70:` or forgetting to indent the lines underneath.',

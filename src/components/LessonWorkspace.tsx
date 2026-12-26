@@ -209,6 +209,7 @@ export function LessonWorkspace({
           </section>
 
           <InteractiveAnimationLab
+            lessonId={lesson.id}
             kind={lesson.animationKind}
             title={animationTitle}
             caption={animationCaption}
