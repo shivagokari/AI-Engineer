@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Check, ArrowRight, Compass, Layers } from 'lucide-react';
+import { Check, ArrowRight, Compass, Layers, Lock } from 'lucide-react';
 import type { Lesson, RoadmapConcept, UserProgress } from '../types/quest';
 import type { LanguageMode } from '../i18n/uiStrings';
 import { LESSON_TENGLISH } from '../i18n/lessonTranslations';
+import { isLessonUnlocked } from '../utils/progressStore';
 import {
   FOUNDATION_MILESTONES,
   ROADMAP_AREAS,
@@ -132,9 +133,18 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
               <button
                 type="button"
                 className="btn btn-amber btn-sm"
+                disabled={!isLessonUnlocked(selectedConcept.lessonId, progress, lessons)}
                 onClick={() => onOpenLesson(selectedConcept.lessonId)}
               >
-                Open Lesson <ArrowRight size={15} />
+                {isLessonUnlocked(selectedConcept.lessonId, progress, lessons) ? (
+                  <>
+                    Open Lesson <ArrowRight size={15} />
+                  </>
+                ) : (
+                  <>
+                    <Lock size={14} /> Complete Earlier Days First
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -155,6 +165,7 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
         <div style={{ display: 'grid', gap: 10 }}>
           {FOUNDATION_MILESTONES.map((item) => {
             const done = completedLessonsSet.has(item.lessonId) || masteredSet.has(item.id);
+            const unlocked = isLessonUnlocked(item.lessonId, progress, lessons);
             return (
               <div
                 key={item.id}
@@ -168,14 +179,32 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
                   borderRadius: 10,
                   border: '1px solid var(--border-subtle)',
                   backgroundColor: done ? 'var(--accent-emerald-soft)' : '#fdfbf7',
+                  opacity: unlocked ? 1 : 0.72,
                 }}
               >
                 <div>
                   <strong>{item.title}</strong>
                   <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 2 }}>{item.summary}</p>
                 </div>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenLesson(item.lessonId)}>
-                  {done ? 'Review Lesson' : 'Start Lesson'} <ArrowRight size={14} />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={!unlocked}
+                  onClick={() => onOpenLesson(item.lessonId)}
+                >
+                  {!unlocked ? (
+                    <>
+                      <Lock size={14} /> Locked
+                    </>
+                  ) : done ? (
+                    <>
+                      Review Lesson <ArrowRight size={14} />
+                    </>
+                  ) : (
+                    <>
+                      Start Lesson <ArrowRight size={14} />
+                    </>
+                  )}
                 </button>
               </div>
             );
@@ -258,9 +287,10 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
+                        disabled={!isLessonUnlocked(c.lessonId, progress, lessons)}
                         onClick={() => onOpenLesson(c.lessonId)}
                       >
-                        Lesson
+                        {isLessonUnlocked(c.lessonId, progress, lessons) ? 'Lesson' : <Lock size={13} />}
                       </button>
                     </div>
                   );
@@ -313,12 +343,14 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
           <div style={{ display: 'grid', gap: 8, maxHeight: 540, overflowY: 'auto', paddingRight: 4 }}>
             {lessons.map((lesson) => {
               const done = completedLessonsSet.has(lesson.id);
+              const unlocked = isLessonUnlocked(lesson.id, progress, lessons);
               const attempt = progress.quizAttempts[lesson.id];
               const tl = language === 'tenglish' ? LESSON_TENGLISH[lesson.id] : undefined;
               return (
                 <button
                   key={lesson.id}
                   type="button"
+                  disabled={!unlocked}
                   onClick={() => onOpenLesson(lesson.id)}
                   style={{
                     width: '100%',
@@ -331,7 +363,8 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
                     borderRadius: 8,
                     border: '1px solid var(--border-subtle)',
                     backgroundColor: done ? 'var(--accent-emerald-soft)' : '#ffffff',
-                    cursor: 'pointer',
+                    opacity: unlocked ? 1 : 0.65,
+                    cursor: unlocked ? 'pointer' : 'not-allowed',
                   }}
                 >
                   <div>
@@ -340,8 +373,8 @@ export function RoadmapMapView({ progress, lessons, language, onOpenLesson, onTo
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '0.93rem' }}>{tl?.title || lesson.title}</div>
                   </div>
-                  <span className={`pill-tag ${done ? 'pill-emerald' : 'pill-sky'}`}>
-                    {done ? `Done (${attempt?.percentage ?? 100}%)` : language === 'tenglish' ? 'Open Cheyi' : 'Open'}
+                  <span className={`pill-tag ${done ? 'pill-emerald' : unlocked ? 'pill-sky' : ''}`}>
+                    {done ? `Done (${attempt?.percentage ?? 100}%)` : unlocked ? (language === 'tenglish' ? 'Open Cheyi' : 'Open') : '🔒 Locked'}
                   </span>
                 </button>
               );

@@ -4,7 +4,6 @@ import {
   BookOpen,
   RotateCcw,
   Rocket,
-  Sparkles,
   Flame,
   ArrowRight,
   Menu,
@@ -13,6 +12,7 @@ import {
   Upload,
   CheckCircle2,
   Map as MapIcon,
+  Lock,
 } from 'lucide-react';
 import {
   ALL_CONCEPTS,
@@ -31,6 +31,7 @@ import {
   getDueMistakes,
   getResumeLessonId,
   importProgressJson,
+  isLessonUnlocked,
   loadProgress,
   markLessonOpened,
   markPracticeCompleted,
@@ -60,6 +61,7 @@ export function App() {
   const [language, setLanguage] = useState<LanguageMode>(() => loadInitialLanguage());
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress(LESSONS[0].id));
   const [activeView, setActiveView] = useState<ActiveView>('home');
+  const [lessonTab, setLessonTab] = useState<'learn' | 'practice' | 'quiz'>('learn');
   const [activeLessonId, setActiveLessonId] = useState<string>(() =>
     getResumeLessonId(loadProgress(LESSONS[0].id), LESSONS)
   );
@@ -89,8 +91,13 @@ export function App() {
     progress.completedLessonIds.length === 0 &&
     Object.keys(progress.quizAttempts).length === 0;
 
-  const openLesson = (lessonId: string) => {
+  const openLesson = (lessonId: string, initialTab: 'learn' | 'practice' | 'quiz' = 'learn') => {
+    // Strictly block opening any locked future day!
+    if (!isLessonUnlocked(lessonId, progress, LESSONS)) {
+      return;
+    }
     setActiveLessonId(lessonId);
+    setLessonTab(initialTab);
     setActiveView('lesson');
     setMobileMenuOpen(false);
     setProgress((prev) => markLessonOpened(prev, lessonId));
@@ -151,16 +158,12 @@ export function App() {
     const fresh = createInitialProgress(LESSONS[0].id);
     setProgress(fresh);
     setActiveLessonId(LESSONS[0].id);
+    setLessonTab('learn');
     setBackupFeedback(language === 'tenglish' ? 'Progress Day 1 ki reset ayyindi.' : 'Progress reset to Day 1.');
   };
 
-  const navItems: Array<{ id: ActiveView; label: string; badge?: number }> = [
-    { id: 'home', label: ui.navHome },
-    { id: 'roadmap', label: ui.navRoadmap },
-    { id: 'lesson', label: `${ui.navDayPrefix} ${activeLesson.day}` },
-    { id: 'revision', label: ui.navRevision, badge: dueMistakes.length },
-    { id: 'projects', label: ui.navProjects },
-  ];
+  const isPracticeActive = activeView === 'lesson' && lessonTab === 'practice';
+  const isLessonLearnActive = activeView === 'lesson' && lessonTab !== 'practice';
 
   const renderLanguageToggle = () => (
     <div className="lang-switch" role="group" aria-label="Language switcher">
@@ -196,19 +199,49 @@ export function App() {
           </button>
 
           <nav className="nav-links" aria-label="Main Navigation">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-btn ${activeView === item.id ? 'is-active' : ''}`}
-                onClick={() => navigateView(item.id)}
-              >
-                <span>{item.label}</span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="badge-count">{item.badge}</span>
-                )}
-              </button>
-            ))}
+            <button
+              type="button"
+              className={`nav-btn ${activeView === 'home' ? 'is-active' : ''}`}
+              onClick={() => navigateView('home')}
+            >
+              {ui.navHome}
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${isLessonLearnActive ? 'is-active' : ''}`}
+              onClick={() => openLesson(activeLesson.id, 'learn')}
+            >
+              {ui.navDayPrefix} {activeLesson.day}
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${isPracticeActive ? 'is-active' : ''}`}
+              onClick={() => openLesson(activeLesson.id, 'practice')}
+            >
+              Practice
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${activeView === 'roadmap' ? 'is-active' : ''}`}
+              onClick={() => navigateView('roadmap')}
+            >
+              {ui.navRoadmap}
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${activeView === 'revision' ? 'is-active' : ''}`}
+              onClick={() => navigateView('revision')}
+            >
+              <span>{ui.navRevision}</span>
+              {dueMistakes.length > 0 && <span className="badge-count">{dueMistakes.length}</span>}
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${activeView === 'projects' ? 'is-active' : ''}`}
+              onClick={() => navigateView('projects')}
+            >
+              {ui.navProjects}
+            </button>
           </nav>
 
           <div className="header-actions">
@@ -233,19 +266,25 @@ export function App() {
             <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Language:</span>
             {renderLanguageToggle()}
           </div>
-          {navItems.map((item) => (
-            <button
-              key={`mob-${item.id}`}
-              type="button"
-              className={`nav-btn ${activeView === item.id ? 'is-active' : ''}`}
-              onClick={() => navigateView(item.id)}
-            >
-              <span>{item.label}</span>
-              {item.badge !== undefined && item.badge > 0 && (
-                <span className="badge-count">{item.badge}</span>
-              )}
-            </button>
-          ))}
+          <button type="button" className={`nav-btn ${activeView === 'home' ? 'is-active' : ''}`} onClick={() => navigateView('home')}>
+            {ui.navHome}
+          </button>
+          <button type="button" className={`nav-btn ${isLessonLearnActive ? 'is-active' : ''}`} onClick={() => openLesson(activeLesson.id, 'learn')}>
+            {ui.navDayPrefix} {activeLesson.day}
+          </button>
+          <button type="button" className={`nav-btn ${isPracticeActive ? 'is-active' : ''}`} onClick={() => openLesson(activeLesson.id, 'practice')}>
+            Practice (3-Box)
+          </button>
+          <button type="button" className={`nav-btn ${activeView === 'roadmap' ? 'is-active' : ''}`} onClick={() => navigateView('roadmap')}>
+            {ui.navRoadmap}
+          </button>
+          <button type="button" className={`nav-btn ${activeView === 'revision' ? 'is-active' : ''}`} onClick={() => navigateView('revision')}>
+            <span>{ui.navRevision}</span>
+            {dueMistakes.length > 0 && <span className="badge-count">{dueMistakes.length}</span>}
+          </button>
+          <button type="button" className={`nav-btn ${activeView === 'projects' ? 'is-active' : ''}`} onClick={() => navigateView('projects')}>
+            {ui.navProjects}
+          </button>
         </div>
       </header>
 
@@ -270,10 +309,17 @@ export function App() {
                   <button
                     type="button"
                     className="btn btn-amber"
-                    onClick={() => openLesson(isBrandNewBeginner ? LESSONS[0].id : resumeLessonId)}
+                    onClick={() => openLesson(isBrandNewBeginner ? LESSONS[0].id : resumeLessonId, 'learn')}
                   >
                     {isBrandNewBeginner ? ui.btnStartZero : `${ui.btnResumePrefix} ${resumeLesson.day}`}
                     <ArrowRight size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => openLesson(isBrandNewBeginner ? LESSONS[0].id : resumeLessonId, 'practice')}
+                  >
+                    {language === 'tenglish' ? '3-Box Practice Open Cheyi' : 'Open 3-Box Practice'}
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={() => navigateView('roadmap')}>
                     <MapIcon size={17} /> {ui.btnViewMap}
@@ -301,14 +347,18 @@ export function App() {
                 </div>
               </section>
 
-              {/* Visual Stepping-Stone Learning Path */}
+              {/* Visual Stepping-Stone Learning Path (Strictly Day-by-Day Locked) */}
               <section className="surface-card" style={{ display: 'grid', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                   <div>
                     <h2 style={{ fontSize: '1.25rem' }}>{ui.pathHeading}</h2>
-                    <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 2 }}>{ui.pathSub}</p>
+                    <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      {language === 'tenglish'
+                        ? 'Oka day complete chesina tarvate next day unlock avuthundi (Step-by-Step Lock).'
+                        : 'One day unlocks the next — complete each day to unlock the next level.'}
+                    </p>
                   </div>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => openLesson('day-01-python-zero')}>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => openLesson('day-01-python-zero', 'learn')}>
                     <BookOpen size={15} /> {ui.btnDay1Shortcut}
                   </button>
                 </div>
@@ -318,15 +368,18 @@ export function App() {
                     const phaseLessons = LESSONS.filter((l) => l.phaseId === phase.id);
                     const doneCount = phaseLessons.filter((l) => progress.completedLessonIds.includes(l.id)).length;
                     const isDone = phaseLessons.length > 0 && doneCount === phaseLessons.length;
-                    const isCurrent = phaseLessons.some((l) => l.id === resumeLessonId);
                     const firstTarget = phaseLessons[0]?.id || LESSONS[0].id;
+                    const unlocked = isLessonUnlocked(firstTarget, progress, LESSONS);
+                    const isCurrent = phaseLessons.some((l) => l.id === resumeLessonId);
 
                     return (
                       <button
                         key={phase.id}
                         type="button"
+                        disabled={!unlocked}
                         className={`step-stone ${isDone ? 'is-done' : ''} ${isCurrent && !isDone ? 'is-current' : ''}`}
-                        onClick={() => openLesson(firstTarget)}
+                        style={{ opacity: unlocked ? 1 : 0.62, cursor: unlocked ? 'pointer' : 'not-allowed' }}
+                        onClick={() => openLesson(firstTarget, 'learn')}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
                           <span
@@ -334,7 +387,7 @@ export function App() {
                               width: 34,
                               height: 34,
                               borderRadius: 999,
-                              backgroundColor: isDone ? 'var(--accent-emerald)' : isCurrent ? '#f59e0b' : 'var(--bg-subtle)',
+                              backgroundColor: isDone ? 'var(--accent-emerald)' : unlocked && isCurrent ? '#f59e0b' : 'var(--bg-subtle)',
                               color: isDone ? '#ffffff' : '#141b24',
                               display: 'grid',
                               placeItems: 'center',
@@ -343,7 +396,7 @@ export function App() {
                               flexShrink: 0,
                             }}
                           >
-                            {isDone ? '✓' : idx}
+                            {isDone ? '✓' : unlocked ? idx : <Lock size={14} />}
                           </span>
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>
@@ -352,8 +405,8 @@ export function App() {
                             <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>{phase.summary}</div>
                           </div>
                         </div>
-                        <span className={`pill-tag ${isDone ? 'pill-emerald' : isCurrent ? 'pill-amber' : ''}`} style={{ flexShrink: 0 }}>
-                          {doneCount}/{phaseLessons.length}
+                        <span className={`pill-tag ${isDone ? 'pill-emerald' : unlocked && isCurrent ? 'pill-amber' : ''}`} style={{ flexShrink: 0 }}>
+                          {unlocked ? `${doneCount}/${phaseLessons.length}` : 'Locked'}
                         </span>
                       </button>
                     );
@@ -393,7 +446,7 @@ export function App() {
               progress={progress}
               lessons={LESSONS}
               language={language}
-              onOpenLesson={openLesson}
+              onOpenLesson={(id) => openLesson(id, 'learn')}
               onToggleConcept={handleToggleConcept}
             />
           )}
@@ -404,9 +457,11 @@ export function App() {
               allLessons={LESSONS}
               progress={progress}
               language={language}
+              requestedTab={lessonTab}
+              onTabChange={setLessonTab}
               prevLesson={getPrevLesson(activeLesson.id)}
               nextLesson={getNextLesson(activeLesson.id)}
-              onSelectLesson={openLesson}
+              onSelectLesson={(id) => openLesson(id, 'learn')}
               onPracticePassed={handlePracticePassed}
               onSubmitQuiz={handleSubmitQuiz}
               onOpenRevision={() => navigateView('revision')}
@@ -419,22 +474,23 @@ export function App() {
               lessons={LESSONS}
               language={language}
               onReviewMistake={handleReviewMistake}
-              onOpenLesson={openLesson}
+              onOpenLesson={(id) => openLesson(id, 'learn')}
             />
           )}
 
           {activeView === 'projects' && (
-            <ProjectsView progress={progress} onOpenLesson={openLesson} />
+            <ProjectsView progress={progress} onOpenLesson={(id) => openLesson(id, 'learn')} />
           )}
         </div>
       </main>
 
       <footer style={{ borderTop: '1px solid var(--border-subtle)', padding: '16px 0', backgroundColor: 'var(--bg-surface)' }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={14} /> AI Engineering Quest · {ui.brandSub}
-          </span>
+          <span>AI Engineering Quest · {ui.brandSub}</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => openLesson(activeLesson.id, 'practice')}>
+              Practice
+            </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigateView('roadmap')}>
               {ui.navRoadmap}
             </button>

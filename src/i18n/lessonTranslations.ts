@@ -17,36 +17,36 @@ export interface LessonTenglishContent {
 
 export const LESSON_TENGLISH: Record<string, LessonTenglishContent> = {
   'day-01-python-zero': {
-    phaseBadge: 'Step 1 · Zero Nunchi Start',
+    phaseBadge: 'Step 1 · Basics',
     title: 'Mee Modati Python Lesson (Variables & Print)',
-    subtitle: 'Epudu coding cheyyaleda? Parledu! 10 nimishallo computer ki words gurthu pettukovadam nerpudam.',
+    subtitle: 'Epudu coding cheyyaleda? Parledu! 10 nimishallo names save cheyadam inka print cheyadam nerchukundam.',
     beginnerAnalogy:
-      'Mee kitchen lo empty dabbalu (jars) unnayi anukondi. Oka dabba meeda `name` ani sticker vesi lopala `"Alex"` pettaru. Eppudu `name` ani pilichina, computer aa dabba open chesi `"Alex"` teesukostundi!',
+      'Phone lo contact save chesinatte: peru `"Alex"` ni `my_name` ane label lo save chestam (`my_name = "Alex"`). Tarvata `print(my_name)` ante screen meeda `"Alex"` kanipistundi — anthe simple!',
     plainEnglishExplanation: [
-      '**Variable** ante computer lo oka chinna dabba ki manam pette nickname. `=` vadithe save avuthundi — example: `my_name = "Alex"`.',
-      'Words ki eppudu quotes (`"Alex"`) pettali. Numbers ki quotes avasaram ledu (`age = 20`, `price = 0.5`). Yes/No switches ki `True` leda `False` ani rastam.',
-      'Screen meeda chupinchataniki `print(...)` vadatam. Words inka variables kalapadaniki quotes mundu `f` pettandi: `print(f"Hi {my_name}!")`.',
+      '**Variable** ante oka peru petti value save cheyyadam. Example: `my_name = "Alex"`.',
+      'Words ki quotes (`"Alex"`) pettali. Numbers ki quotes avasaram ledu (`age = 20`, `price = 0.5`). Yes/No ki `True` leda `False` rastam.',
+      'Screen meeda chupinchataniki `print(...)` vadatam. Words + saved values kalapadaniki `print(f"Hi {my_name}!")` ani rastam.',
     ],
     keyTakeaways: [
       'Words ki quotes pettandi (`"hello"`). Numbers ki quotes vaddu (`5`, `2.5`).',
-      '`=` ante right side unna value ni left side nickname lo save cheyyadam.',
-      '`print(f"Hi {name}")` lo `{name}` place lo dabba lopala unna peru automatic ga vastundi.',
+      '`=` ante right side value ni left side peru lo save cheyyadam.',
+      '`print(f"Hi {name}")` lo `{name}` place lo saved value print avuthundi.',
     ],
     commonMistake:
-      'Words ki quotes marchipovadam! `city = Mumbai` ani quotes lekunda raste, Python `"Mumbai ane dabba ekkada undi?"` ani confuse ayyi error chupistundi.',
-    codeExampleTitle: 'Computer Ela Gurthu Pettukoni Matladuthundo Chudandi (5 Lines)',
+      'Words ki quotes marchipovadam! `city = Mumbai` ani quotes lekunda raste error vastundi — `"Mumbai"` ani quotes pettali.',
+    codeExampleTitle: 'Simple Example (5 Lines)',
     codeExampleWalkthrough: [
-      'Line 1: `my_name` ane dabba lo `"Alex"` save chestundi.',
-      'Line 2: `lessons_today` lo number `1` save chestundi.',
-      'Line 3: `excited` lo `True` switch on chestundi.',
-      'Lines 5–6: Aa saved values ni sentence lo petti screen meeda print chestundi.',
+      'Line 1: `my_name` lo `"Alex"` save chestundi.',
+      'Line 2: `lessons_today` lo `1` save chestundi.',
+      'Line 3: `excited` lo `True` pettindi.',
+      'Lines 5–6: Save chesina values ni screen meeda print chestundi.',
     ],
-    practiceTitle: 'Mee Peru Tho Python Greeting Print Cheyyandi!',
+    practiceTitle: 'Mee Peru Tho Python Greeting Print Cheyyandi',
     practicePrompt:
-      'Line 1 lo mee peru rayandi, inka `print(...)` lo `"AI Engineer"` inka `"goal:"` vachela type chesi **Code Run & Check Cheyandi** nokkandi! (Code half matrame icham — meeru type chesi nerchukondi!)',
-    practiceHint: 'Quotes `"..."` lopala unna peru matrame marchandi; `"AI Engineer"` inka `"goal:"` unchandi.',
-    animationTitle: 'Computer Brain Lopala Dabbalu Ela Prepare Avuthayo Chudandi',
-    animationCaption: 'Okko option click cheste memory lopala step-by-step em jaruguthundo live ga kanipistundi.',
+      'Line 1 lo mee peru type cheyandi, tarvata `print(...)` lo `"AI Engineer"` inka `"goal:"` vachela rayandi.',
+    practiceHint: 'Quotes `"..."` unchandi; `print(f"Hi {learner_name}, goal: {daily_goal} AI Engineer lesson today!")` laaga rayandi.',
+    animationTitle: 'Right Way vs Mistake Example',
+    animationCaption: 'Option click chesi code inka output chudandi.',
   },
   'day-02-python-flow': {
     phaseBadge: 'Step 2 · Decisions & Loops',

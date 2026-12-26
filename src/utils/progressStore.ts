@@ -247,29 +247,36 @@ export function getDueMistakes(progress: UserProgress, now = new Date()): Mistak
     .sort((a, b) => Date.parse(a.nextReviewAt) - Date.parse(b.nextReviewAt));
 }
 
+export function isLessonUnlocked(
+  lessonId: string,
+  progress: UserProgress,
+  lessons: Lesson[]
+): boolean {
+  const idx = lessons.findIndex((l) => l.id === lessonId);
+  if (idx <= 0) return true;
+  for (let i = 0; i < idx; i += 1) {
+    if (!progress.completedLessonIds.includes(lessons[i].id)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function getResumeLessonId(progress: UserProgress, lessons: Lesson[]): string {
   if (lessons.length === 0) return 'day-01-python-zero';
 
   if (
     progress.lastOpenedLessonId &&
     lessons.some((l) => l.id === progress.lastOpenedLessonId) &&
-    !progress.completedLessonIds.includes(progress.lastOpenedLessonId)
+    !progress.completedLessonIds.includes(progress.lastOpenedLessonId) &&
+    isLessonUnlocked(progress.lastOpenedLessonId, progress, lessons)
   ) {
     return progress.lastOpenedLessonId;
   }
 
-  if (progress.lastCompletedLessonId) {
-    const idx = lessons.findIndex((l) => l.id === progress.lastCompletedLessonId);
-    if (idx >= 0) {
-      for (let i = idx + 1; i < lessons.length; i += 1) {
-        if (!progress.completedLessonIds.includes(lessons[i].id)) {
-          return lessons[i].id;
-        }
-      }
-    }
-  }
-
-  const firstUncompleted = lessons.find((l) => !progress.completedLessonIds.includes(l.id));
+  const firstUncompleted = lessons.find(
+    (l) => !progress.completedLessonIds.includes(l.id) && isLessonUnlocked(l.id, progress, lessons)
+  );
   return firstUncompleted ? firstUncompleted.id : lessons[0].id;
 }
 

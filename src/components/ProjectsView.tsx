@@ -1,6 +1,7 @@
-import { Rocket, CheckCircle2, ArrowRight } from 'lucide-react';
-import { ROADMAP_AREAS } from '../data/curriculum';
+import { Rocket, CheckCircle2, ArrowRight, Lock } from 'lucide-react';
+import { LESSONS, ROADMAP_AREAS } from '../data/curriculum';
 import type { UserProgress } from '../types/quest';
+import { isLessonUnlocked } from '../utils/progressStore';
 
 interface Props {
   progress: UserProgress;
@@ -90,8 +91,21 @@ export function ProjectsView({ progress, onOpenLesson }: Props) {
                 <h4>{area.buildThisTitle}</h4>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{area.buildThisDescription}</p>
                 <div>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenLesson(lessonTarget)}>
-                    Open Area Build Lesson <ArrowRight size={14} />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={!isLessonUnlocked(lessonTarget, progress, LESSONS)}
+                    onClick={() => onOpenLesson(lessonTarget)}
+                  >
+                    {isLessonUnlocked(lessonTarget, progress, LESSONS) ? (
+                      <>
+                        Open Area Build Lesson <ArrowRight size={14} />
+                      </>
+                    ) : (
+                      <>
+                        <Lock size={14} /> Complete Previous Days First
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -108,8 +122,21 @@ export function ProjectsView({ progress, onOpenLesson }: Props) {
               <Rocket size={20} style={{ color: 'var(--accent-amber)' }} />
               <h4>{cap.title}</h4>
               <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{cap.spec}</p>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpenLesson(cap.lessonId)}>
-                Related Lesson <ArrowRight size={14} />
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={!isLessonUnlocked(cap.lessonId, progress, LESSONS)}
+                onClick={() => onOpenLesson(cap.lessonId)}
+              >
+                {isLessonUnlocked(cap.lessonId, progress, LESSONS) ? (
+                  <>
+                    Related Lesson <ArrowRight size={14} />
+                  </>
+                ) : (
+                  <>
+                    <Lock size={14} /> Locked Until Earlier Days Done
+                  </>
+                )}
               </button>
             </div>
           ))}

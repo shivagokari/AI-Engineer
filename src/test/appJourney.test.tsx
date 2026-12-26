@@ -19,21 +19,22 @@ describe('Complete Beginner End-to-End Journey', () => {
     );
   });
 
-  it('completes the full beginner journey in Tenglish & English with interactive What-If animations, quiz, revision & resume', async () => {
+  it('enforces day-by-day locks, 3-box typing practice, instant quiz feedback, revision, and resume', async () => {
     const { unmount } = render(<App />);
 
-    // 1. Default loads in Tenglish (Telugu in English words) and can switch to English too
+    // 1. Default loads in Tenglish with future phases locked!
     expect(screen.getByText(/AI Engineering Zero Nunchi Nerchukondi/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Locked').length).toBeGreaterThanOrEqual(7);
     fireEvent.click(screen.getByRole('button', { name: /Zero Nunchi Start \(Day 1 Python\)/i }));
 
-    // 2. Day 1 opens in Tenglish with story & interactive "What If" internal pipeline animation
+    // 2. Day 1 opens with simple explanation & Right vs Mistake comparison
     expect(screen.getByRole('heading', { name: /Mee Modati Python Lesson/i })).toBeInTheDocument();
-    expect(screen.getByText(/Simple Real-Life Story:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Simple Example:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Day 2 Unlock Cheyyataniki Day 1 Quiz/i)).toBeInTheDocument();
 
-    // Click Option B (Missing Quotes trap) and step through what happens internally
-    fireEvent.click(screen.getByRole('button', { name: /Option B: Quotes Marchipothe/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
-    expect(screen.getByText(/Looking for \[Ravi\]/i)).toBeInTheDocument();
+    // Click Mistake option in Right vs Mistake comparison
+    fireEvent.click(screen.getByRole('button', { name: /Mistake: Quotes Lekapothe/i }));
+    expect(screen.getByText(/NameError: 'Ravi' not defined/i)).toBeInTheDocument();
 
     // Switch to English cleanly using top language switcher
     fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0]);
@@ -43,8 +44,12 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /Help \/ Tutor/i }));
     await screen.findAllByText(/Built-in Helper/i);
 
-    // 3. Learn-by-Typing Python Practice: run incomplete starter -> see exact mistake -> load solution -> see Congrats!
-    fireEvent.click(screen.getByRole('tab', { name: /2\. Try Code/i }));
+    // 3. 3-Box Practice: run incomplete starter -> see exact mistake -> load solution -> see Congrats!
+    fireEvent.click(screen.getByRole('tab', { name: /2\. 3-Box Practice/i }));
+    expect(screen.getByText(/1\. How to Write \(Guide\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Write Your Code Here/i)).toBeInTheDocument();
+    expect(screen.getByText(/3\. Output \(What Prints\)/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
     expect(screen.getByText(/Where the mistake is:/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Load Solution/i }));
@@ -54,7 +59,6 @@ describe('Complete Beginner End-to-End Journey', () => {
     // 4. Complete Daily Quiz — verify instant feedback right on selection before submitting!
     fireEvent.click(screen.getByRole('tab', { name: /3\. Quick Quiz/i }));
     const day1 = LESSONS[0];
-    // Answer Question 1 wrong (option A = index 0; correct is B = index 1) and verify instant wrong feedback appears immediately
     fireEvent.click(screen.getByRole('button', { name: /^A\./i }));
     expect(screen.getByText(/You selected A \(Wrong Answer\) — Correct Answer is B/i)).toBeInTheDocument();
 
@@ -79,7 +83,7 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /I Got It/i }));
     expect(screen.getByText(/Due Now: 0/i)).toBeInTheDocument();
 
-    // 6. Close application (unmount) & Reopen -> verify saved progress & Resume Day 2
+    // 6. Close application (unmount) & Reopen -> verify Day 2 is now unlocked & Resume Day 2 works
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: /Resume Day 2/i })).toBeInTheDocument();

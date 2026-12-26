@@ -8,6 +8,7 @@ import {
   getDueMistakes,
   getResumeLessonId,
   importProgressJson,
+  isLessonUnlocked,
   loadProgress,
   recordQuizAttempt,
   reviewMistake,
@@ -51,6 +52,21 @@ describe('Quiz Scoring, Auto-Save, Resume & Revision Engine', () => {
     const reloaded = loadProgress(day1.id);
     expect(reloaded.completedLessonIds).toContain(day1.id);
     expect(getResumeLessonId(reloaded, LESSONS)).toBe(LESSONS[1].id);
+  });
+
+  it('locks every future day strictly until all previous days are completed', () => {
+    const initial = createInitialProgress(LESSONS[0].id);
+    expect(isLessonUnlocked(LESSONS[0].id, initial, LESSONS)).toBe(true);
+    expect(isLessonUnlocked(LESSONS[1].id, initial, LESSONS)).toBe(false);
+    expect(isLessonUnlocked(LESSONS[10].id, initial, LESSONS)).toBe(false);
+
+    const answers: Record<string, number> = {};
+    LESSONS[0].quiz.forEach((q) => {
+      answers[q.id] = q.correctIndex;
+    });
+    const { nextProgress } = recordQuizAttempt(initial, LESSONS[0], answers);
+    expect(isLessonUnlocked(LESSONS[1].id, nextProgress, LESSONS)).toBe(true);
+    expect(isLessonUnlocked(LESSONS[2].id, nextProgress, LESSONS)).toBe(false);
   });
 
   it('tracks missed questions in spaced-repetition revision and graduates after 2 recalls', () => {
