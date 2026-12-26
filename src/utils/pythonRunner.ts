@@ -1016,6 +1016,73 @@ export function runPythonSafely(code: string): PythonRunResult {
   }
 }
 
+export interface MistakeDiagnosis {
+  headline: string;
+  where: string;
+  howToFix: string;
+}
+
+export function diagnosePythonMistake(
+  code: string,
+  result: PythonRunResult,
+  expectedSnippets: string[],
+  language: 'tenglish' | 'english'
+): MistakeDiagnosis {
+  const te = language === 'tenglish';
+  if (!result.ok) {
+    const err = result.stderr;
+    if (err.includes('NameError')) {
+      const m = err.match(/name '([^']+)'/);
+      const missingName = m ? m[1] : 'word';
+      return {
+        headline: te
+          ? `Mistake: '${missingName}' computer ki teliyadu (NameError)`
+          : `Mistake: '${missingName}' is not defined (NameError)`,
+        where: te
+          ? `Mee code lo '${missingName}' ani rasaru kani quotes pettaledu leda mundu save cheyyaledu.`
+          : `You used '${missingName}' without quotes or before saving it.`,
+        howToFix: te
+          ? `Text aithe quotes ("${missingName}") pettandi, leda mundu line lo ${missingName} = ... ani save cheyandi.`
+          : `If it is text, wrap it in quotes ("${missingName}"). Otherwise define ${missingName} = ... above it.`,
+      };
+    }
+    if (err.includes('infinite loop')) {
+      return {
+        headline: te ? 'Mistake: Loop aagakunda tiruguthundi!' : 'Mistake: Infinite loop detected!',
+        where: te ? 'while loop condition eppudu True ga ne undipoyindi.' : 'Your while-loop condition stayed True forever.',
+        howToFix: te ? 'Loop lopala counter penchandi (example: step += 1).' : 'Update your counter inside the loop (e.g., step += 1).',
+      };
+    }
+    if (err.includes('Sandbox Security Guard')) {
+      return {
+        headline: te ? 'Blocked: Safe Sandbox Rule' : 'Blocked by Safe Sandbox',
+        where: err,
+        howToFix: te ? 'OS/file imports badulu standard Python (print, def, for, if) vadandi.' : 'Use standard Python without OS or file imports.',
+      };
+    }
+    return {
+      headline: te ? 'Syntax Mistake dorikindi' : 'Syntax Error in your code',
+      where: err,
+      howToFix: te
+        ? 'Quotes (" "), brackets (), inka if/for/def chivara colon (:) sarigga unnayemo check cheyandi.'
+        : 'Check matching quotes (" "), parentheses (), and colons (:) on if/for/def lines.',
+    };
+  }
+
+  const lowerOut = result.stdout.toLowerCase();
+  const missing = expectedSnippets.filter((s) => !lowerOut.includes(s.toLowerCase()));
+  const trimmedLines = code.trim().split('\n').length;
+  return {
+    headline: te ? 'Code run ayyindi, kani task inka complete avvaledu' : 'Code ran, but output does not match the task yet',
+    where: te
+      ? `Mee ${trimmedLines}-line code lo expected output (${missing.join(', ')}) raledu.`
+      : `Your ${trimmedLines}-line code did not print: ${missing.join(', ')}.`,
+    howToFix: te
+      ? `Task instructions chusi print(...) lo "${missing[0] || ''}" vachela update cheyandi.`
+      : `Update your code so print(...) includes "${missing[0] || ''}", or click Hint.`,
+  };
+}
+
 export function verifyPracticeOutput(
   result: PythonRunResult,
   expectedOutputContains: string[]

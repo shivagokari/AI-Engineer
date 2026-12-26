@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runPythonSafely, verifyPracticeOutput } from '../utils/pythonRunner';
+import { diagnosePythonMistake, runPythonSafely, verifyPracticeOutput } from '../utils/pythonRunner';
 
 describe('Safe Python Sandbox Runner', () => {
   it('runs beginner Python variables, f-strings, lists, dicts, loops, and functions', () => {
@@ -34,9 +34,14 @@ while True:
     expect(res.stderr).toContain('infinite loop protection');
   });
 
-  it('verifies expected stdout snippets accurately', () => {
+  it('verifies expected stdout snippets accurately and diagnoses mistakes clearly', () => {
     const res = runPythonSafely('print("Recall@3: 1.0")');
     expect(verifyPracticeOutput(res, ['Recall@3:', '1']).passed).toBe(true);
     expect(verifyPracticeOutput(res, ['Recall@3:', '999']).passed).toBe(false);
+
+    const errRun = runPythonSafely('print(ravi)');
+    const diag = diagnosePythonMistake('print(ravi)', errRun, ['ravi'], 'tenglish');
+    expect(diag.headline).toContain('ravi');
+    expect(diag.howToFix).toContain('quotes');
   });
 });

@@ -43,7 +43,7 @@ export const LESSON_TENGLISH: Record<string, LessonTenglishContent> = {
     ],
     practiceTitle: 'Mee Peru Tho Python Greeting Print Cheyyandi!',
     practicePrompt:
-      'Line 1 lo `"Alex"` badulu mee peru rayandi (quotes unchandi!), tarvata **Code Run & Check Cheyandi** click cheyandi.',
+      'Line 1 lo mee peru rayandi, inka `print(...)` lo `"AI Engineer"` inka `"goal:"` vachela type chesi **Code Run & Check Cheyandi** nokkandi! (Code half matrame icham — meeru type chesi nerchukondi!)',
     practiceHint: 'Quotes `"..."` lopala unna peru matrame marchandi; `"AI Engineer"` inka `"goal:"` unchandi.',
     animationTitle: 'Computer Brain Lopala Dabbalu Ela Prepare Avuthayo Chudandi',
     animationCaption: 'Okko option click cheste memory lopala step-by-step em jaruguthundo live ga kanipistundi.',
@@ -74,7 +74,7 @@ export const LESSON_TENGLISH: Record<string, LessonTenglishContent> = {
     ],
     practiceTitle: '3 Safe Steps Loop Run Cheyandi',
     practicePrompt:
-      'Ee `while` loop `step = 1` nunchi `3` varaku count chesi safe ga aaguthundi. Run chesi chudandi, tarvata `max_steps` ni `4` ki marchi try cheyandi!',
+      'Loop lopala `step += 0` ni `step += 1` ga marchi type cheyandi — appudu loop 1 nunchi 3 varaku count chesi safe ga aaguthundi!',
     practiceHint: '`step += 1` prathi round lo `step` ni +1 penchuthundi kabatti loop safe ga aaguthundi.',
     animationTitle: 'If Branch & Loop Lopala Em Jaruguthundo Chudandi',
     animationCaption: 'Correct loop vs Infinite Loop trap click cheste computer lopala em avuthundo chudandi!',

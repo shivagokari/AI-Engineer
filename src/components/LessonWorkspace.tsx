@@ -5,8 +5,6 @@ import {
   BookOpen,
   Code2,
   ClipboardCheck,
-  CheckCircle2,
-  Clock,
   AlertTriangle,
   Bot,
   X,
@@ -83,26 +81,18 @@ export function LessonWorkspace({
 
   return (
     <div className="focus-column" style={{ display: 'grid', gap: 20 }}>
-      {/* Clean Lesson Header */}
-      <div className="surface-card" style={{ display: 'grid', gap: 12 }}>
+      {/* Clean, Uncluttered Lesson Header (no pill clutter or AI-slop icons) */}
+      <div className="surface-card" style={{ display: 'grid', gap: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="pill-tag pill-amber">Day {lesson.day} of {allLessons.length}</span>
-            <span className="pill-tag pill-sky">{phaseBadge}</span>
-            <span className="pill-tag">
-              <Clock size={13} /> {lesson.estimatedMinutes} min
-            </span>
-            {isCompleted && (
-              <span className="pill-tag pill-emerald">
-                <CheckCircle2 size={13} /> {language === 'tenglish' ? 'Complete Ayyindi' : 'Completed'}
-              </span>
-            )}
+          <div style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            Day {lesson.day} of {allLessons.length} · {phaseBadge} · {lesson.estimatedMinutes} min
+            {isCompleted ? ` · ✓ ${language === 'tenglish' ? 'Completed' : 'Completed'}` : ''}
           </div>
 
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-secondary btn-sm"
               onClick={() => setTutorOpen((open) => !open)}
             >
               <Bot size={15} /> {tutorOpen ? ui.hideTutorBtn : ui.askTutorBtn}
@@ -116,7 +106,7 @@ export function LessonWorkspace({
                 borderRadius: 8,
                 border: '1px solid var(--border-strong)',
                 backgroundColor: 'var(--bg-surface)',
-                maxWidth: 220,
+                maxWidth: 210,
                 fontSize: '0.86rem',
               }}
             >
@@ -133,10 +123,10 @@ export function LessonWorkspace({
           </div>
         </div>
 
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.6rem, 3vw, 2.25rem)' }}>
+        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
           {title}
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1.02rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>
           <RichText text={subtitle} />
         </p>
       </div>

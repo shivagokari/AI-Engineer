@@ -41,11 +41,12 @@ print(f"Today's goal: {lessons_today} easy lesson. Ready? {excited}")`,
     practice: {
       title: 'Your Turn: Make Python Greet You!',
       prompt:
-        'Change `"Alex"` to your own name (keep the quotes!), then click **Run Code**. Watch Python print your personalized AI Engineer greeting!',
+        'Type your name in `learner_name` and finish the `print(...)` line so it prints `"AI Engineer"` and `"goal:"`. (Incomplete starter code — type to learn!)',
       starterCode: `learner_name = "Alex"
 daily_goal = 1
 
-print(f"Hi {learner_name}, goal: {daily_goal} AI Engineer lesson today!")`,
+# Step: Complete the print message below to include "AI Engineer" and "goal:"
+print(f"Hi {learner_name}!")`,
       hint: 'Just edit the text inside `"..."` on line 1, and make sure `"AI Engineer"` and `"goal:"` stay in the print message.',
       solutionCode: `learner_name = "Alex"
 daily_goal = 1
@@ -201,13 +202,14 @@ for q in questions:
     practice: {
       title: 'Count 3 Safe Steps in a Loop',
       prompt:
-        'Run this `while` loop that counts from `step = 1` up to `max_steps = 3` and stops safely. Try changing `max_steps` to `4` and watch what happens!',
+        'Type `step += 1` inside the `while` loop so it counts from 1 to 3 and prints `"Loop finished safely"` at the end!',
       starterCode: `step = 1
 max_steps = 3
 
 while step <= max_steps:
     print(f"Step {step}: checking tool")
-    step += 1
+    # Type the line that adds 1 to step here (indented 4 spaces):
+    step += 0
 
 print("Loop finished safely")`,
       hint: '`step += 1` adds 1 to `step` every round so it eventually passes `max_steps` and stops.',

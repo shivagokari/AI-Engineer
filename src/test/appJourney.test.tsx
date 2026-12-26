@@ -39,14 +39,17 @@ describe('Complete Beginner End-to-End Journey', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'English' })[0]);
     expect(screen.getByRole('heading', { name: /Your Very First Python Lesson/i })).toBeInTheDocument();
 
-    // Open AI Tutor and verify it loads cleanly
-    fireEvent.click(screen.getByRole('button', { name: /Ask AI Tutor/i }));
-    await screen.findAllByText(/Built-in Offline Tutor/i);
+    // Open Help / Tutor and verify it loads cleanly
+    fireEvent.click(screen.getByRole('button', { name: /Help \/ Tutor/i }));
+    await screen.findAllByText(/Built-in Helper/i);
 
-    // 3. Run Python practice safely
+    // 3. Learn-by-Typing Python Practice: run incomplete starter -> see exact mistake -> load solution -> see Congrats!
     fireEvent.click(screen.getByRole('tab', { name: /2\. Try Code/i }));
     fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
-    expect(screen.getByText(/Exercise Check Passed/i)).toBeInTheDocument();
+    expect(screen.getByText(/Where the mistake is:/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Load Solution/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Run & Check Python/i }));
+    expect(screen.getByText(/Congratulations — Your Code Passed!/i)).toBeInTheDocument();
 
     // 4. Complete Daily Quiz — verify instant feedback right on selection before submitting!
     fireEvent.click(screen.getByRole('tab', { name: /3\. Quick Quiz/i }));
